@@ -13,6 +13,7 @@
 #include "CppUnit/TestSuite.h"
 #include "Poco/Net/SocketAddress.h"
 #include "Poco/Net/NetException.h"
+#include <string>
 
 
 using Poco::Net::SocketAddress;
@@ -168,6 +169,15 @@ void SocketAddressTest::testSocketAddress6()
 	assert (sa2.host().toString() == "fe80::e6ce:8fff:fe4a:edd0");
 	assert (sa2.port() == 100);	
 	assert (sa2.toString() == "[fe80::e6ce:8fff:fe4a:edd0]:100");
+
+	// The IPv4 part of an IPv4-mapped or IPv4-compatible address starting
+	// with a zero octet is kept, so the address reads back the same.
+	for (const char* str: {"[::ffff:0.1.2.3]:100", "[::0.1.2.3]:100"})
+	{
+		SocketAddress sa(str);
+		assert (std::string(str) == sa.toString());
+		assert (SocketAddress(sa.toString()) == sa);
+	}
 #endif
 }
 
