@@ -148,7 +148,7 @@ Context::Ptr SSLManager::defaultClientContext()
 		{
 			_ptrClientCertificateHandler = new RejectCertificateHandler(false);
 			_ptrDefaultClientContext = new Context(Context::CLIENT_USE, "", Context::VERIFY_RELAXED, 9, true);
-			_ptrDefaultClientContext->disableProtocols(Context::PROTO_SSLV2 | Context::PROTO_SSLV3);
+			_ptrDefaultClientContext->disableProtocols(Context::PROTO_SSLV2 | Context::PROTO_SSLV3 | Context::PROTO_TLSV1 | Context::PROTO_TLSV1_1);
 		}
 	}
 		

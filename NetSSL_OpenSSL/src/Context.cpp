@@ -529,13 +529,14 @@ const Context::CAPaths &Context::getCAPaths()
 
 void Context::createSSLContext()
 {
-    int minTLSVersion = 0;
+    // Default floor is TLS 1.2. Explicit TLSV1_* / TLSV1_1_* usages may lower it.
+    int minTLSVersion = TLS1_2_VERSION;
     if (SSLManager::isFIPSEnabled())
     {
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
         _pSSLContext = SSL_CTX_new(TLS_method());
 #else
-        _pSSLContext = SSL_CTX_new(TLSv1_method());
+        _pSSLContext = SSL_CTX_new(TLSv1_2_method());
 #endif
     }
     else
@@ -546,14 +547,14 @@ void Context::createSSLContext()
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
             _pSSLContext = SSL_CTX_new(TLS_client_method());
 #else
-            _pSSLContext = SSL_CTX_new(SSLv23_client_method());
+            _pSSLContext = SSL_CTX_new(TLSv1_2_client_method());
 #endif
             break;
         case SERVER_USE:
 #if OPENSSL_VERSION_NUMBER >= 0x10100000L
             _pSSLContext = SSL_CTX_new(TLS_server_method());
 #else
-            _pSSLContext = SSL_CTX_new(SSLv23_server_method());
+            _pSSLContext = SSL_CTX_new(TLSv1_2_server_method());
 #endif
             break;
 #if defined(SSL_OP_NO_TLSv1) && !defined(OPENSSL_NO_TLS1)
@@ -638,6 +639,10 @@ void Context::createSSLContext()
     SSL_CTX_set_default_passwd_cb(_pSSLContext, &SSLManager::privateKeyPassphraseCallback);
     Utility::clearErrorStack();
     SSL_CTX_set_options(_pSSLContext, SSL_OP_ALL);
+#if OPENSSL_VERSION_NUMBER < 0x10100000L
+    if (minTLSVersion >= TLS1_2_VERSION)
+        disableProtocols(PROTO_SSLV2 | PROTO_SSLV3 | PROTO_TLSV1 | PROTO_TLSV1_1);
+#endif
 }
 
 

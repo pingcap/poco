@@ -147,9 +147,12 @@ class NetSSL_API SSLManager
 	///      check that the peer certificate was issued for the host actually connected to.
 	///      For openSSL.server it defaults to false, because a server has no host name to
 	///      match a client certificate against.
-	///    - requireTLSv1 (boolean): Require a TLSv1 connection.
-	///    - requireTLSv1_1 (boolean): Require a TLSv1.1 connection.
-	///    - requireTLSv1_2 (boolean): Require a TLSv1.2 connection.
+	///    - requireTLSv1 (boolean): Require a TLSv1 connection. This lowers the
+	///      default minimum protocol from TLS 1.2 to TLS 1.0.
+	///    - requireTLSv1_1 (boolean): Require a TLSv1.1 connection. This lowers the
+	///      default minimum protocol from TLS 1.2 to TLS 1.1.
+	///    - requireTLSv1_2 (boolean): Require a TLSv1.2 connection. This is already
+	///      the default minimum protocol.
 	///    - disableProtocols (string): A comma-separated list of protocols that should be
 	///      disabled. Valid protocol names are sslv2, sslv3, tlsv1, tlsv1_1, tlsv1_2.
 	///    - dhParamsFile (string): Specifies a file containing Diffie-Hellman parameters.

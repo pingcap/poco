@@ -448,6 +448,40 @@ void HTTPSClientSessionTest::testServerAbort()
 }
 
 
+void HTTPSClientSessionTest::testDefaultMinTLSVersion()
+{
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+	Context::Ptr pClientContext = new Context(
+		Context::CLIENT_USE,
+		"",
+		"",
+		"",
+		Context::VERIFY_NONE,
+		9,
+		false,
+		Context::DEFAULT_CIPHER_LIST);
+	assert(SSL_CTX_get_min_proto_version(pClientContext->sslContext()) == TLS1_2_VERSION);
+
+	Context::Ptr pServerContext = new Context(
+		Context::SERVER_USE,
+		Application::instance().config().getString("openSSL.server.privateKeyFile"),
+		Application::instance().config().getString("openSSL.server.privateKeyFile"),
+		Application::instance().config().getString("openSSL.server.caConfig"),
+		Context::VERIFY_NONE,
+		9,
+		true,
+		Context::DEFAULT_CIPHER_LIST);
+	assert(SSL_CTX_get_min_proto_version(pServerContext->sslContext()) == TLS1_2_VERSION);
+
+	Context::Ptr pDefaultClientContext = SSLManager::instance().defaultClientContext();
+	assert(SSL_CTX_get_min_proto_version(pDefaultClientContext->sslContext()) == TLS1_2_VERSION);
+
+	Context::Ptr pDefaultServerContext = SSLManager::instance().defaultServerContext();
+	assert(SSL_CTX_get_min_proto_version(pDefaultServerContext->sslContext()) == TLS1_2_VERSION);
+#endif
+}
+
+
 void HTTPSClientSessionTest::setUp()
 {
 }
@@ -481,6 +515,7 @@ CppUnit::Test* HTTPSClientSessionTest::suite()
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testCachedSession);
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testUnknownContentLength);
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testServerAbort);
+	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testDefaultMinTLSVersion);
 
 	return pSuite;
 }
