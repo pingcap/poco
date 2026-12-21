@@ -13,6 +13,7 @@
 
 
 #include "Poco/Crypto/RSADigestEngine.h"
+#include "Poco/Crypto/CryptoException.h"
 #include <openssl/rsa.h>
 
 
@@ -69,8 +70,8 @@ const DigestEngine::Digest& RSADigestEngine::signature()
 		digest();
 		_signature.resize(_key.size());
 		unsigned sigLen = static_cast<unsigned>(_signature.size());
-		RSA_sign(_engine.nid(), &_digest[0], static_cast<unsigned>(_digest.size()), &_signature[0], &sigLen, _key.impl()->getRSA());
-		// truncate _sig to sigLen
+		if (!RSA_sign(_engine.nid(), &_digest[0], static_cast<unsigned>(_digest.size()), &_signature[0], &sigLen, _key.impl()->getRSA()))
+			throw OpenSSLException("RSADigestEngine::signature(): RSA_sign()");
 		if (sigLen < _signature.size())
 			_signature.resize(sigLen);
 	}
@@ -81,9 +82,11 @@ const DigestEngine::Digest& RSADigestEngine::signature()
 bool RSADigestEngine::verify(const DigestEngine::Digest& sig)
 {
 	digest();
-	DigestEngine::Digest sigCpy = sig; // copy becausse RSA_verify can modify sigCpy
+	DigestEngine::Digest sigCpy = sig; // copy because RSA_verify can modify sigCpy
 	int ret = RSA_verify(_engine.nid(), &_digest[0], static_cast<unsigned>(_digest.size()), &sigCpy[0], static_cast<unsigned>(sigCpy.size()), _key.impl()->getRSA());
-	return ret != 0;
+	if (ret == 1) return true;
+	if (ret == 0) return false;
+	throw OpenSSLException("RSADigestEngine::verify(): RSA_verify()");
 }
 
 

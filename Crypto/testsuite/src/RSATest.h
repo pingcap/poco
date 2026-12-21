@@ -29,6 +29,7 @@ public:
 	void testRSASign();
 	void testRSASignSha256();
 	void testRSASignManipulated();
+	void testRSASignWithoutPrivateKey();
 	void testRSACipher();
 	void testRSACipherLarge();
 	void testRSACertificate();
