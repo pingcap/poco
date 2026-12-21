@@ -15,6 +15,7 @@
 #include "Poco/Crypto/CipherFactory.h"
 #include "Poco/Crypto/Cipher.h"
 #include "Poco/Crypto/X509Certificate.h"
+#include "Poco/Crypto/CryptoException.h"
 #include <iostream>
 #include <sstream>
 
@@ -194,6 +195,30 @@ void RSATest::testRSASignManipulated()
 }
 
 
+void RSATest::testRSASignWithoutPrivateKey()
+{
+	std::string msg("Test this sign message");
+	RSAKey key(RSAKey::KL_2048, RSAKey::EXP_LARGE);
+	std::ostringstream strPub;
+	key.save(&strPub);
+	std::istringstream iPub(strPub.str());
+	RSAKey keyPub(&iPub);
+
+	RSADigestEngine eng(keyPub);
+	eng.update(msg.c_str(), static_cast<unsigned>(msg.length()));
+	bool threw = false;
+	try
+	{
+		eng.signature();
+	}
+	catch (const OpenSSLException&)
+	{
+		threw = true;
+	}
+	assert (threw);
+}
+
+
 void RSATest::testRSACipher()
 {
 	Cipher::Ptr pCipher = CipherFactory::defaultFactory().createCipher(RSAKey(RSAKey::KL_1024, RSAKey::EXP_SMALL));
@@ -270,6 +295,7 @@ CppUnit::Test* RSATest::suite()
 	CppUnit_addTest(pSuite, RSATest, testRSASign);
 	CppUnit_addTest(pSuite, RSATest, testRSASignSha256);
 	CppUnit_addTest(pSuite, RSATest, testRSASignManipulated);
+	CppUnit_addTest(pSuite, RSATest, testRSASignWithoutPrivateKey);
 	CppUnit_addTest(pSuite, RSATest, testRSACipher);
 	CppUnit_addTest(pSuite, RSATest, testRSACipherLarge);
 	CppUnit_addTest(pSuite, RSATest, testRSACertificate);
