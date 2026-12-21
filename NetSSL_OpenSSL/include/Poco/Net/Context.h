@@ -48,8 +48,8 @@ public:
 
     enum Usage
     {
-        CLIENT_USE,         /// Context is used by a client.
-        SERVER_USE,         /// Context is used by a server.
+        CLIENT_USE,         /// Context is used by a client. The default minimum protocol is TLS 1.2.
+        SERVER_USE,         /// Context is used by a server. The default minimum protocol is TLS 1.2.
         TLSV1_CLIENT_USE,   /// Context is used by a client requiring TLSv1.
         TLSV1_SERVER_USE,   /// Context is used by a server requiring TLSv1.
         TLSV1_1_CLIENT_USE, /// Context is used by a client requiring TLSv1.1 (OpenSSL 1.0.0 or newer).

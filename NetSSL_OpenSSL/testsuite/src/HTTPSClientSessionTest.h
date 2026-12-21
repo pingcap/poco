@@ -38,6 +38,7 @@ public:
 	void testCachedSession();
 	void testUnknownContentLength();
 	void testServerAbort();
+	void testDefaultMinTLSVersion();
 
 
 	void setUp();
