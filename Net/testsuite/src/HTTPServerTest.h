@@ -46,6 +46,7 @@ public:
 	void testResponseBeforeUnreadRequestBody();
 	void testNonBlockingHandlerClosesConnection();
 	void testHandlerNonBlockingReadThenBlocking();
+	void testHighByteInHeaderAndChunk();
 
 	void setUp();
 	void tearDown();

@@ -817,6 +817,46 @@ void HTTPServerTest::testNonBlockingHandlerClosesConnection()
 }
 
 
+void HTTPServerTest::testHighByteInHeaderAndChunk()
+{
+	// Where char is signed, HTTPSession::get() must not treat 0xFF as EOF.
+	// A 0xFF in a header must not hide the fields that follow it, and a 0xFF
+	// in a chunk extension must not skip chunk-size validation or the body.
+	HTTPServerParams* pParams = new HTTPServerParams;
+	pParams->setKeepAlive(false);
+
+	const std::string headerRequest(
+		"GET /echoHeader HTTP/1.1\r\n"
+		"Host: test\r\n"
+		"X-High: a\xff" "b\r\n"
+		"X-After: present\r\n"
+		"Connection: close\r\n"
+		"\r\n");
+	const std::optional<std::string> headerResponse = exchangeUntilClosed(pParams, headerRequest, false);
+	assert (headerResponse.has_value());
+	assert (headerResponse->compare(0, 12, "HTTP/1.1 200") == 0);
+	assert (headerResponse->find("X-High: a\xff" "b") != std::string::npos);
+	assert (headerResponse->find("X-After: present") != std::string::npos);
+
+	pParams = new HTTPServerParams;
+	pParams->setKeepAlive(false);
+	const std::string chunkedRequest(
+		"POST /echoBody HTTP/1.1\r\n"
+		"Host: test\r\n"
+		"Transfer-Encoding: chunked\r\n"
+		"Connection: close\r\n"
+		"\r\n"
+		"5;a=\"\xff\"\r\n"
+		"hello\r\n"
+		"0\r\n"
+		"\r\n");
+	const std::optional<std::string> chunkedResponse = exchangeUntilClosed(pParams, chunkedRequest, false);
+	assert (chunkedResponse.has_value());
+	assert (chunkedResponse->compare(0, 12, "HTTP/1.1 200") == 0);
+	assert (chunkedResponse->find("hello") != std::string::npos);
+}
+
+
 void HTTPServerTest::testHandlerNonBlockingReadThenBlocking()
 {
 	std::string data("GET /echoHeader HTTP/1.1\r\nHost: smuggled\r\n\r\n");
@@ -877,6 +917,7 @@ CppUnit::Test* HTTPServerTest::suite()
 	CppUnit_addTest(pSuite, HTTPServerTest, testResponseBeforeUnreadRequestBody);
 	CppUnit_addTest(pSuite, HTTPServerTest, testNonBlockingHandlerClosesConnection);
 	CppUnit_addTest(pSuite, HTTPServerTest, testHandlerNonBlockingReadThenBlocking);
+	CppUnit_addTest(pSuite, HTTPServerTest, testHighByteInHeaderAndChunk);
 
 	return pSuite;
 }
