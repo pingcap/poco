@@ -39,6 +39,7 @@ public:
 	void testPrefixLen();
 	void testOperators();
 	void testByteOrderMacros();
+	void testBinarySerialization();
 
 	void setUp();
 	void tearDown();

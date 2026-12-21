@@ -12,11 +12,20 @@
 #include "CppUnit/TestCaller.h"
 #include "CppUnit/TestSuite.h"
 #include "Poco/Net/IPAddress.h"
+#include "Poco/Net/SocketAddress.h"
 #include "Poco/Net/NetException.h"
+#include "Poco/BinaryReader.h"
+#include "Poco/BinaryWriter.h"
+#include "Poco/Exception.h"
+#include <sstream>
+#include <string>
+#include <vector>
 
 
 using Poco::Net::IPAddress;
+using Poco::Net::SocketAddress;
 using Poco::Net::InvalidAddressException;
+using Poco::InvalidArgumentException;
 
 
 IPAddressTest::IPAddressTest(const std::string& name): CppUnit::TestCase(name)
@@ -627,6 +636,71 @@ void IPAddressTest::testByteOrderMacros()
 }
 
 
+void IPAddressTest::testBinarySerialization()
+{
+	std::vector<IPAddress> addrs{IPAddress("192.168.1.120")};
+#ifdef POCO_HAVE_IPv6
+	addrs.push_back(IPAddress("fe80::e6ce:8fff:fe4a:edd0"));
+#endif
+	for (const auto& addr: addrs)
+	{
+		std::stringstream sstr;
+		Poco::BinaryWriter writer(sstr);
+		writer << addr;
+		writer.flush();
+		Poco::BinaryReader reader(sstr);
+		IPAddress ip;
+		reader >> ip;
+		assert (ip == addr);
+
+		std::stringstream addrStr;
+		Poco::BinaryWriter addrWriter(addrStr);
+		SocketAddress sock(addr, 8080);
+		addrWriter << sock;
+		addrWriter.flush();
+		Poco::BinaryReader addrReader(addrStr);
+		SocketAddress decoded;
+		addrReader >> decoded;
+		assert (decoded == sock);
+	}
+
+	const Poco::UInt8 invalidLengths[] = {0, 5, 17, 255};
+	for (Poco::UInt8 length: invalidLengths)
+	{
+		std::stringstream sstr;
+		Poco::BinaryWriter writer(sstr);
+		writer << length;
+		const std::string payload(length, 'x');
+		writer.writeRaw(payload);
+		writer << static_cast<Poco::UInt8>(0xAB);
+		writer.flush();
+		Poco::BinaryReader reader(sstr);
+		IPAddress ip;
+		bool thrown = false;
+		try
+		{
+			reader >> ip;
+		}
+		catch (InvalidArgumentException&)
+		{
+			thrown = true;
+		}
+		assert (thrown);
+
+		// The length must be rejected before readRaw(), so the payload stays unread.
+		if (length > 0)
+		{
+			std::string unread;
+			reader.readRaw(length, unread);
+			assert (unread == payload);
+		}
+		Poco::UInt8 marker = 0;
+		reader >> marker;
+		assert (marker == 0xAB);
+	}
+}
+
+
 void IPAddressTest::setUp()
 {
 }
@@ -656,6 +730,7 @@ CppUnit::Test* IPAddressTest::suite()
 	CppUnit_addTest(pSuite, IPAddressTest, testPrefixLen);
 	CppUnit_addTest(pSuite, IPAddressTest, testOperators);
 	CppUnit_addTest(pSuite, IPAddressTest, testByteOrderMacros);
+	CppUnit_addTest(pSuite, IPAddressTest, testBinarySerialization);
 
 	return pSuite;
 }
