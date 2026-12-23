@@ -46,10 +46,45 @@ SecureServerSocket::SecureServerSocket(const Socket& socket):
 }
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+SecureServerSocket::SecureServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog):
+	ServerSocket(new SecureServerSocketImpl(SSLManager::instance().defaultServerContext()), true)
+{
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+
+
+SecureServerSocket::SecureServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog, Context::Ptr pContext):
+	ServerSocket(new SecureServerSocketImpl(pContext), true)
+{
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+
+
+SecureServerSocket::SecureServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog):
+	ServerSocket(new SecureServerSocketImpl(SSLManager::instance().defaultServerContext()), true)
+{
+	IPAddress wildcardAddr;
+	SocketAddress address(wildcardAddr, port);
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+
+SecureServerSocket::SecureServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog, Context::Ptr pContext):
+	ServerSocket(new SecureServerSocketImpl(pContext), true)
+{
+	IPAddress wildcardAddr;
+	SocketAddress address(wildcardAddr, port);
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+#else
 SecureServerSocket::SecureServerSocket(const SocketAddress& address, int backlog):
 	ServerSocket(new SecureServerSocketImpl(SSLManager::instance().defaultServerContext()), true)
 {
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
 
@@ -57,7 +92,7 @@ SecureServerSocket::SecureServerSocket(const SocketAddress& address, int backlog
 SecureServerSocket::SecureServerSocket(const SocketAddress& address, int backlog, Context::Ptr pContext):
 	ServerSocket(new SecureServerSocketImpl(pContext), true)
 {
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
 
@@ -67,7 +102,7 @@ SecureServerSocket::SecureServerSocket(Poco::UInt16 port, int backlog):
 {
 	IPAddress wildcardAddr;
 	SocketAddress address(wildcardAddr, port);
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
 
@@ -76,9 +111,10 @@ SecureServerSocket::SecureServerSocket(Poco::UInt16 port, int backlog, Context::
 {
 	IPAddress wildcardAddr;
 	SocketAddress address(wildcardAddr, port);
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
+#endif
 
 
 SecureServerSocket::~SecureServerSocket()

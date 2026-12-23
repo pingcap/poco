@@ -51,8 +51,14 @@ class Net_API HTTPServer: public TCPServer
 	/// information about the HTTP protocol.
 {
 public:
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+	HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, bool reuseAddress, bool reusePort, Poco::UInt16 portNumber = 80, HTTPServerParams::Ptr pParams = new HTTPServerParams);
+		/// Creates HTTPServer listening on the given port (default 80).
+		/// reuseAddress and reusePort must be specified by the caller.
+#else
 	HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, Poco::UInt16 portNumber = 80, HTTPServerParams::Ptr pParams = new HTTPServerParams);
 		/// Creates HTTPServer listening on the given port (default 80).
+#endif
 		///
 		/// The server takes ownership of the HTTPRequstHandlerFactory
 		/// and deletes it when it's no longer needed.

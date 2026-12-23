@@ -240,7 +240,7 @@ protected:
 			unsigned short port = (unsigned short) config().getInt("EchoServer.port", 9977);
 			
 			// set-up a server socket
-			ServerSocket svs(port);
+			ServerSocket svs(port, true, true);
 			// set-up a SocketReactor...
 			SocketReactor reactor;
 			// ... and a SocketAcceptor

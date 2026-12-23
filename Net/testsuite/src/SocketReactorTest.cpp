@@ -309,7 +309,7 @@ SocketReactorTest::~SocketReactorTest()
 void SocketReactorTest::testSocketReactor()
 {
 	SocketAddress ssa;
-	ServerSocket ss(ssa);
+	ServerSocket ss(ssa, true, true);
 	SocketReactor reactor;
 	SocketAcceptor<EchoServiceHandler> acceptor(ss, reactor);
 	SocketAddress sa("127.0.0.1", ss.address().port());
@@ -328,7 +328,7 @@ void SocketReactorTest::testSocketReactor()
 void SocketReactorTest::testSetSocketReactor()
 {
 	SocketAddress ssa;
-	ServerSocket ss(ssa);
+	ServerSocket ss(ssa, true, true);
 	SocketReactor reactor;
 	SocketAcceptor<EchoServiceHandler> acceptor(ss);
 	acceptor.setReactor(reactor);
@@ -348,7 +348,7 @@ void SocketReactorTest::testSetSocketReactor()
 void SocketReactorTest::testParallelSocketReactor()
 {
 	SocketAddress ssa;
-	ServerSocket ss(ssa);
+	ServerSocket ss(ssa, true, true);
 	SocketReactor reactor;
 	ParallelSocketAcceptor<EchoServiceHandler, SocketReactor> acceptor(ss, reactor);
 	SocketAddress sa("127.0.0.1", ss.address().port());
@@ -386,7 +386,7 @@ void SocketReactorTest::testSocketConnectorTimeout()
 	ClientServiceHandler::setCloseOnTimeout(true);
 	
 	SocketAddress ssa;
-	ServerSocket ss(ssa);
+	ServerSocket ss(ssa, true, true);
 	SocketReactor reactor;
 	SocketAddress sa("127.0.0.1", ss.address().port());
 	SocketConnector<ClientServiceHandler> connector(sa, reactor);

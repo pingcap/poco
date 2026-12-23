@@ -74,6 +74,7 @@ public:
 		/// the TCP server at the given address. Prior to opening the
 		/// connection the socket is set to nonblocking mode.
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind(const SocketAddress& address, bool reuseAddress = false);
 		/// Bind a local address to the socket.
 		///
@@ -83,6 +84,11 @@ public:
 		///
 		/// If reuseAddress is true, sets the SO_REUSEADDR
 		/// socket option.
+		///
+		/// reusePort is set to the same value as reuseAddress.
+		/// This overload is omitted when
+		/// POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT is defined.
+#endif
 
 	virtual void bind(const SocketAddress& address, bool reuseAddress, bool reusePort );
 		/// Bind a local address to the socket.
@@ -97,6 +103,7 @@ public:
 		/// If reusePort is true, sets the SO_REUSEPORT
 		/// socket option.
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind6(const SocketAddress& address, bool reuseAddress = false, bool ipV6Only = false);
 		/// Bind a local IPv6 address to the socket.
 		///
@@ -113,6 +120,11 @@ public:
 		///
 		/// If the library has not been built with IPv6 support,
 		/// a Poco::NotImplementedException will be thrown.
+		///
+		/// reusePort is set to the same value as reuseAddress.
+		/// This overload is omitted when
+		/// POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT is defined.
+#endif
 
 	virtual void bind6(const SocketAddress& address, bool reuseAddress, bool reusePort,  bool ipV6Only);
 		/// Bind a local IPv6 address to the socket.

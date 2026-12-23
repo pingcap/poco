@@ -36,9 +36,25 @@ ServerSocket::ServerSocket(const Socket& socket): Socket(socket)
 }
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+ServerSocket::ServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog): Socket(new ServerSocketImpl)
+{
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+
+
+ServerSocket::ServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog): Socket(new ServerSocketImpl)
+{
+	IPAddress wildcardAddr;
+	SocketAddress address(wildcardAddr, port);
+	impl()->bind(address, reuseAddress, reusePort);
+	impl()->listen(backlog);
+}
+#else
 ServerSocket::ServerSocket(const SocketAddress& address, int backlog): Socket(new ServerSocketImpl)
 {
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
 
@@ -47,9 +63,10 @@ ServerSocket::ServerSocket(Poco::UInt16 port, int backlog): Socket(new ServerSoc
 {
 	IPAddress wildcardAddr;
 	SocketAddress address(wildcardAddr, port);
-	impl()->bind(address, true);
+	impl()->bind(address, true, true);
 	impl()->listen(backlog);
 }
+#endif
 
 
 ServerSocket::ServerSocket(SocketImpl* pImpl, bool ignore): Socket(pImpl)
@@ -72,10 +89,12 @@ ServerSocket& ServerSocket::operator = (const Socket& socket)
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void ServerSocket::bind(const SocketAddress& address, bool reuseAddress)
 {
-	impl()->bind(address, reuseAddress);
+	impl()->bind(address, reuseAddress, reuseAddress);
 }
+#endif
 
 
 void ServerSocket::bind(const SocketAddress& address, bool reuseAddress, bool reusePort)
@@ -84,12 +103,14 @@ void ServerSocket::bind(const SocketAddress& address, bool reuseAddress, bool re
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void ServerSocket::bind(Poco::UInt16 port, bool reuseAddress)
 {
 	IPAddress wildcardAddr;
 	SocketAddress address(wildcardAddr, port);
-	impl()->bind(address, reuseAddress);
+	impl()->bind(address, reuseAddress, reuseAddress);
 }
+#endif
 
 
 void ServerSocket::bind(Poco::UInt16 port, bool reuseAddress, bool reusePort)
@@ -100,10 +121,12 @@ void ServerSocket::bind(Poco::UInt16 port, bool reuseAddress, bool reusePort)
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void ServerSocket::bind6(const SocketAddress& address, bool reuseAddress, bool ipV6Only)
 {
-	impl()->bind6(address, reuseAddress, ipV6Only);
+	impl()->bind6(address, reuseAddress, reuseAddress, ipV6Only);
 }
+#endif
 
 
 void ServerSocket::bind6(const SocketAddress& address, bool reuseAddress, bool reusePort, bool ipV6Only)
@@ -112,16 +135,18 @@ void ServerSocket::bind6(const SocketAddress& address, bool reuseAddress, bool r
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void ServerSocket::bind6(Poco::UInt16 port, bool reuseAddress, bool ipV6Only)
 {
 #if defined(POCO_HAVE_IPv6)
 	IPAddress wildcardAddr(IPAddress::IPv6);
 	SocketAddress address(wildcardAddr, port);
-	impl()->bind6(address, reuseAddress, ipV6Only);
+	impl()->bind6(address, reuseAddress, reuseAddress, ipV6Only);
 #else
 	throw Poco::NotImplementedException("No IPv6 support available");
 #endif // POCO_HAVE_IPv6
 }
+#endif
 
 	
 void ServerSocket::bind6(Poco::UInt16 port, bool reuseAddress, bool reusePort, bool ipV6Only)

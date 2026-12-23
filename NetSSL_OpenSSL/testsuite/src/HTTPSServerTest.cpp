@@ -125,7 +125,7 @@ HTTPSServerTest::~HTTPSServerTest()
 
 void HTTPSServerTest::testIdentityRequest()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -148,7 +148,7 @@ void HTTPSServerTest::testIdentityRequest()
 
 void HTTPSServerTest::testChunkedRequest()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -172,7 +172,7 @@ void HTTPSServerTest::testChunkedRequest()
 
 void HTTPSServerTest::testIdentityRequestKeepAlive()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(true);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -206,7 +206,7 @@ void HTTPSServerTest::testIdentityRequestKeepAlive()
 
 void HTTPSServerTest::testChunkedRequestKeepAlive()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(true);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -241,7 +241,7 @@ void HTTPSServerTest::testChunkedRequestKeepAlive()
 
 void HTTPSServerTest::test100Continue()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -265,7 +265,7 @@ void HTTPSServerTest::test100Continue()
 
 void HTTPSServerTest::testRedirect()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -285,7 +285,7 @@ void HTTPSServerTest::testRedirect()
 
 void HTTPSServerTest::testAuth()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -305,7 +305,7 @@ void HTTPSServerTest::testAuth()
 
 void HTTPSServerTest::testNotImpl()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);

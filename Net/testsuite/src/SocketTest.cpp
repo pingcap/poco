@@ -166,7 +166,7 @@ void SocketTest::testFIFOBuffer()
 void SocketTest::testConnect()
 {
 	ServerSocket serv;
-	serv.bind(SocketAddress());
+	serv.bind(SocketAddress(), false, false);
 	serv.listen();
 	StreamSocket ss;
 	Timespan timeout(250000);
@@ -177,7 +177,7 @@ void SocketTest::testConnect()
 void SocketTest::testConnectRefused()
 {
 	ServerSocket serv;
-	serv.bind(SocketAddress());
+	serv.bind(SocketAddress(), false, false);
 	serv.listen();
 	Poco::UInt16 port = serv.address().port();
 	serv.close();
@@ -197,7 +197,7 @@ void SocketTest::testConnectRefused()
 void SocketTest::testConnectRefusedNB()
 {
 	ServerSocket serv;
-	serv.bind(SocketAddress());
+	serv.bind(SocketAddress(), false, false);
 	serv.listen();
 	Poco::UInt16 port = serv.address().port();
 	serv.close();
@@ -242,7 +242,7 @@ void SocketTest::testNonBlocking()
 void SocketTest::testAddress()
 {
 	ServerSocket serv;
-	serv.bind(SocketAddress());
+	serv.bind(SocketAddress(), false, false);
 	serv.listen();
 	StreamSocket ss;
 	ss.connect(SocketAddress("127.0.0.1", serv.address().port()));

@@ -109,10 +109,18 @@ class Net_API TCPServer: public Poco::Runnable
 	/// Already served connections, however, will continue being served.
 {
 public:
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+	TCPServer(TCPServerConnectionFactory::Ptr pFactory, bool reuseAddress, bool reusePort, Poco::UInt16 portNumber = 0, TCPServerParams::Ptr pParams = 0);
+		/// Creates the TCPServer, with ServerSocket listening on the given port.
+		/// reuseAddress and reusePort must be specified by the caller.
+		/// Default port is zero, allowing any available port. The port number
+		/// can be queried through TCPServer::port() member.
+#else
 	TCPServer(TCPServerConnectionFactory::Ptr pFactory, Poco::UInt16 portNumber = 0, TCPServerParams::Ptr pParams = 0);
 		/// Creates the TCPServer, with ServerSocket listening on the given port.
 		/// Default port is zero, allowing any available port. The port number
 		/// can be queried through TCPServer::port() member.
+#endif
 		///
 		/// The server takes ownership of the TCPServerConnectionFactory
 		/// and deletes it when it's no longer needed.

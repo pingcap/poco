@@ -43,8 +43,13 @@ TCPServerConnectionFilter::~TCPServerConnectionFilter()
 //
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+TCPServer::TCPServer(TCPServerConnectionFactory::Ptr pFactory, bool reuseAddress, bool reusePort, Poco::UInt16 portNumber, TCPServerParams::Ptr pParams):
+	_socket(ServerSocket(portNumber, reuseAddress, reusePort)),
+#else
 TCPServer::TCPServer(TCPServerConnectionFactory::Ptr pFactory, Poco::UInt16 portNumber, TCPServerParams::Ptr pParams):
 	_socket(ServerSocket(portNumber)),
+#endif
 	_thread(threadName(_socket)),
 	_stopped(true)
 {	

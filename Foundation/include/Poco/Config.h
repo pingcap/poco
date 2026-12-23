@@ -147,6 +147,15 @@
 // #define POCO_UTIL_FINDFILE_APP_DIR_ONLY
 
 
+// Require socket bind()/bind6() callers, including SocketImpl,
+// ServerSocket, SecureServerSocket, DatagramSocket, RawSocket and
+// MulticastSocket, to pass reusePort explicitly. The CMake option
+// POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT defines this by default.
+// Leave that option OFF to keep the overloads that infer reusePort
+// from reuseAddress.
+// #define POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT
+
+
 // No support for INI file configurations in
 // Poco::Util::Application.
 // #define POCO_UTIL_NO_INIFILECONFIGURATION

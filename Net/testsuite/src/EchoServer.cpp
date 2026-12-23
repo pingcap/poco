@@ -21,7 +21,7 @@ using Poco::Net::SocketAddress;
 
 
 EchoServer::EchoServer():
-	_socket(SocketAddress()),
+	_socket(SocketAddress(), true, true),
 	_thread("EchoServer"),
 	_stop(false)
 {
@@ -31,7 +31,7 @@ EchoServer::EchoServer():
 
 
 EchoServer::EchoServer(const Poco::Net::SocketAddress& address):
-	_socket(address),
+	_socket(address, true, true),
 	_thread("EchoServer"),
 	_stop(false)
 {

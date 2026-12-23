@@ -92,6 +92,8 @@ option(ENABLE_UTIL "Enable Util" ON)
 option(ENABLE_NET "Enable Net" ON)
 option(POCO_UTIL_FINDFILE_APP_DIR_ONLY
   "Application::findFile searches only the executable directory for a relative path" ON)
+option(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT
+  "Socket bind/bind6 entry points require an explicit reusePort argument" ON)
 
 # allow disabling of internally built OpenSSL# (see below for details)
 # if POCO pre-built OpenSSL directory is found, and DISABLE_INTERNAL_OPENSSL=OFF,

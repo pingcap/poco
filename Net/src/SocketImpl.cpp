@@ -187,10 +187,12 @@ void SocketImpl::connectNB(const SocketAddress& address)
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void SocketImpl::bind(const SocketAddress& address, bool reuseAddress)
 {
 	bind(address, reuseAddress, reuseAddress);
 }
+#endif
 
 
 void SocketImpl::bind(const SocketAddress& address, bool reuseAddress, bool reusePort)
@@ -212,10 +214,12 @@ void SocketImpl::bind(const SocketAddress& address, bool reuseAddress, bool reus
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void SocketImpl::bind6(const SocketAddress& address, bool reuseAddress, bool ipV6Only)
 {
     bind6(address, reuseAddress, reuseAddress, ipV6Only);
 }
+#endif
 
 
 void SocketImpl::bind6(const SocketAddress& address, bool reuseAddress, bool reusePort, bool ipV6Only)
