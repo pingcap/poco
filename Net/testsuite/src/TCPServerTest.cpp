@@ -85,7 +85,7 @@ TCPServerTest::~TCPServerTest()
 
 void TCPServerTest::testOneConnection()
 {
-	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), 0, true, true);
+	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), true, true);
 	srv.start();
 	assert (srv.currentConnections() == 0);
 	assert (srv.currentThreads() == 0);
@@ -112,7 +112,7 @@ void TCPServerTest::testOneConnection()
 
 void TCPServerTest::testTwoConnections()
 {
-	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), 0, true, true);
+	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), true, true);
 	srv.start();
 	assert (srv.currentConnections() == 0);
 	assert (srv.currentThreads() == 0);
@@ -255,7 +255,7 @@ void TCPServerTest::testThreadCapacity()
 
 void TCPServerTest::testFilter()
 {
-	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), 0, true, true);
+	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), true, true);
 	srv.setConnectionFilter(new RejectFilter);
 	srv.start();
 	assert (srv.currentConnections() == 0);

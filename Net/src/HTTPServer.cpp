@@ -22,7 +22,7 @@ namespace Net {
 
 #if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 HTTPServer::HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, bool reuseAddress, bool reusePort, Poco::UInt16 portNumber, HTTPServerParams::Ptr pParams):
-	TCPServer(new HTTPServerConnectionFactory(pParams, pFactory), portNumber, reuseAddress, reusePort, pParams),
+	TCPServer(new HTTPServerConnectionFactory(pParams, pFactory), reuseAddress, reusePort, portNumber, pParams),
 	_pFactory(pFactory)
 {
 }
