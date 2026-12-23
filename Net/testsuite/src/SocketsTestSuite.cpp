@@ -12,8 +12,6 @@
 #include "SocketTest.h"
 #include "SocketStreamTest.h"
 #include "DatagramSocketTest.h"
-#include "MulticastSocketTest.h"
-#include "RawSocketTest.h"
 #include "PollSetTest.h"
 
 
@@ -24,10 +22,6 @@ CppUnit::Test* SocketsTestSuite::suite()
 	pSuite->addTest(SocketTest::suite());
 	pSuite->addTest(SocketStreamTest::suite());
 	pSuite->addTest(DatagramSocketTest::suite());
-	pSuite->addTest(RawSocketTest::suite());
-#ifdef POCO_NET_HAS_INTERFACE
-	pSuite->addTest(MulticastSocketTest::suite());
-#endif
 	pSuite->addTest(PollSetTest::suite());
 	return pSuite;
 }

@@ -13,7 +13,7 @@ objects = \
 	DatagramSocket HTTPServer IPAddress IPAddressImpl SocketAddress SocketAddressImpl \
 	HTTPBasicCredentials HTTPCookie MediaType \
 	DatagramSocketImpl HTTPServerConnection MessageHeader \
-	HTTPChunkedStream HTTPServerConnectionFactory MulticastSocket SocketStream \
+	HTTPChunkedStream HTTPServerConnectionFactory SocketStream \
 	HTTPClientSession HTTPServerParams StreamSocket SocketImpl \
 	HTTPFixedLengthStream HTTPServerRequest HTTPServerRequestImpl StreamSocketImpl \
 	HTTPHeaderStream HTTPServerResponse HTTPServerResponseImpl NameValueCollection TCPServer \
@@ -23,7 +23,6 @@ objects = \
 	HTTPRequestHandlerFactory ServerSocketImpl TCPServerParams \
 	SocketReactor SocketNotifier SocketNotification AbstractHTTPRequestHandler \
 	MailRecipient \
-	RawSocket RawSocketImpl \
 	WebSocket WebSocketImpl \
 	PollSet
 
