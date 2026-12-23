@@ -39,6 +39,8 @@ public:
 	void testUnknownContentLength();
 	void testServerAbort();
 	void testDefaultMinTLSVersion();
+	void testRejectedCipherList();
+	void testDefaultDHGroupBits();
 
 
 	void setUp();

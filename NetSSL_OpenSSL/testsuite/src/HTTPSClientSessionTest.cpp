@@ -33,6 +33,9 @@
 #include "Poco/DateTimeFormat.h"
 #include "Poco/Thread.h"
 #include "HTTPSTestServer.h"
+#include <openssl/bio.h>
+#include <openssl/evp.h>
+#include <openssl/ssl.h>
 #include <istream>
 #include <ostream>
 #include <sstream>
@@ -482,6 +485,114 @@ void HTTPSClientSessionTest::testDefaultMinTLSVersion()
 }
 
 
+void HTTPSClientSessionTest::testRejectedCipherList()
+{
+	Context::Ptr pDefaultContext = new Context(
+		Context::CLIENT_USE,
+		"",
+		"",
+		"",
+		Context::VERIFY_NONE,
+		9,
+		false,
+		Context::DEFAULT_CIPHER_LIST);
+	assert(pDefaultContext->sslContext() != nullptr);
+
+	bool threw = false;
+	try
+	{
+		Context::Ptr pInvalidContext = new Context(
+			Context::CLIENT_USE,
+			"",
+			"",
+			"",
+			Context::VERIFY_NONE,
+			9,
+			false,
+			"!@#$");
+	}
+	catch (SSLContextException&)
+	{
+		threw = true;
+	}
+	assert(threw);
+
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+	// A TLS 1.3-only list selects no TLS 1.2 cipher. That is accepted so a
+	// TLS 1.3-only Context can still be created.
+	Context::Ptr pTLS13Context = new Context(
+		Context::CLIENT_USE,
+		"",
+		"",
+		"",
+		Context::VERIFY_NONE,
+		9,
+		false,
+		"TLS_AES_128_GCM_SHA256");
+	assert(pTLS13Context->sslContext() != nullptr);
+#endif
+}
+
+
+void HTTPSClientSessionTest::testDefaultDHGroupBits()
+{
+#if !defined(OPENSSL_NO_DH) && !defined(BORINGSSL_API_VERSION) && OPENSSL_VERSION_NUMBER >= 0x10100000L
+	Context::Ptr pServerContext = new Context(
+		Context::SERVER_USE,
+		Application::instance().config().getString("openSSL.server.privateKeyFile"),
+		Application::instance().config().getString("openSSL.server.privateKeyFile"),
+		Application::instance().config().getString("openSSL.server.caConfig"),
+		Context::VERIFY_NONE,
+		9,
+		true,
+		"DHE-RSA-AES128-GCM-SHA256");
+	Context::Ptr pClientContext = new Context(
+		Context::CLIENT_USE,
+		"",
+		"",
+		"",
+		Context::VERIFY_NONE,
+		9,
+		false,
+		"DHE-RSA-AES128-GCM-SHA256");
+
+	SSL_CTX_set_max_proto_version(pServerContext->sslContext(), TLS1_2_VERSION);
+	SSL_CTX_set_max_proto_version(pClientContext->sslContext(), TLS1_2_VERSION);
+
+	SSL* pServerSSL = SSL_new(pServerContext->sslContext());
+	SSL* pClientSSL = SSL_new(pClientContext->sslContext());
+	assert(pServerSSL && pClientSSL);
+
+	BIO* pServerBIO = nullptr;
+	BIO* pClientBIO = nullptr;
+	assert(BIO_new_bio_pair(&pServerBIO, 0, &pClientBIO, 0) == 1);
+	SSL_set_bio(pServerSSL, pServerBIO, pServerBIO);
+	SSL_set_bio(pClientSSL, pClientBIO, pClientBIO);
+	SSL_set_accept_state(pServerSSL);
+	SSL_set_connect_state(pClientSSL);
+
+	int handshake = 0;
+	for (int i = 0; i < 16 && handshake <= 0; ++i)
+	{
+		int clientRet = SSL_do_handshake(pClientSSL);
+		int serverRet = SSL_do_handshake(pServerSSL);
+		if (clientRet == 1 && serverRet == 1)
+			handshake = 1;
+	}
+	assert(handshake == 1);
+
+	EVP_PKEY* pTmpKey = nullptr;
+	assert(SSL_get_peer_tmp_key(pClientSSL, &pTmpKey) == 1);
+	assert(pTmpKey != nullptr);
+	assert(EVP_PKEY_get_bits(pTmpKey) == 2048);
+	EVP_PKEY_free(pTmpKey);
+
+	SSL_free(pClientSSL);
+	SSL_free(pServerSSL);
+#endif
+}
+
+
 void HTTPSClientSessionTest::setUp()
 {
 }
@@ -516,6 +627,8 @@ CppUnit::Test* HTTPSClientSessionTest::suite()
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testUnknownContentLength);
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testServerAbort);
 	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testDefaultMinTLSVersion);
+	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testRejectedCipherList);
+	CppUnit_addTest(pSuite, HTTPSClientSessionTest, testDefaultDHGroupBits);
 
 	return pSuite;
 }
