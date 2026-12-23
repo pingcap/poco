@@ -165,7 +165,7 @@ public:
 
         std::string dhParamsFile;
             /// Specifies a file containing Diffie-Hellman parameters.
-            /// If empty, the default parameters are used.
+            /// If empty, the default 2048-bit parameters are used.
 
         std::string ecdhCurve;
             /// Specifies the name of the curve to use for ECDH, based
