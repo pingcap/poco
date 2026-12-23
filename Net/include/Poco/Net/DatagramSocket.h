@@ -47,23 +47,12 @@ public:
 		/// The socket will be created for the
 		/// given address family.
 
-#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
-	DatagramSocket(const SocketAddress& address, bool reuseAddress, bool reusePort);
-		/// Creates a datagram socket and binds it
-		/// to the given address.
-		///
-		/// Depending on the address family, the socket
-		/// will be either an IPv4 or an IPv6 socket.
-		///
-		/// reuseAddress and reusePort must be specified by the caller.
-#else
 	DatagramSocket(const SocketAddress& address, bool reuseAddress = false);
 		/// Creates a datagram socket and binds it
 		/// to the given address.
 		///
 		/// Depending on the address family, the socket
 		/// will be either an IPv4 or an IPv6 socket.
-#endif
 
 	DatagramSocket(const Socket& socket);
 		/// Creates the DatagramSocket with the SocketImpl
@@ -87,7 +76,6 @@ public:
 		///
 		/// Calls to connect() cannot come before calls to bind().
 
-#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	void bind(const SocketAddress& address, bool reuseAddress = false);
 		/// Bind a local address to the socket.
 		///
@@ -97,10 +85,7 @@ public:
 		/// If reuseAddress is true, sets the SO_REUSEADDR
 		/// socket option.
 		///
-		/// reusePort is set to the same value as reuseAddress.
-		///
 		/// Calls to connect cannot() come before calls to bind().
-#endif
 
 	void bind(const SocketAddress& address, bool reuseAddress, bool reusePort);
 		/// Bind a local address to the socket.

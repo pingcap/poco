@@ -24,7 +24,7 @@ UDPEchoServer::UDPEchoServer():
 	_thread("UDPEchoServer"),
 	_stop(false)
 {
-	_socket.bind(SocketAddress(), true, true);
+	_socket.bind(SocketAddress(), true);
 	_thread.start(*this);
 	_ready.wait();
 }
@@ -34,7 +34,7 @@ UDPEchoServer::UDPEchoServer(const SocketAddress& sa):
 	_thread("UDPEchoServer"),
 	_stop(false)
 {
-	_socket.bind(sa, true, true);
+	_socket.bind(sa, true);
 	_thread.start(*this);
 	_ready.wait();
 }

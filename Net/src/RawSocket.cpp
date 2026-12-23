@@ -36,19 +36,11 @@ RawSocket::RawSocket(SocketAddress::Family family, int proto):
 }
 
 
-#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
-RawSocket::RawSocket(const SocketAddress& address, bool reuseAddress, bool reusePort):
-	Socket(new RawSocketImpl(address.family()))
-{
-	bind(address, reuseAddress, reusePort);
-}
-#else
 RawSocket::RawSocket(const SocketAddress& address, bool reuseAddress):
 	Socket(new RawSocketImpl(address.family()))
 {
 	bind(address, reuseAddress);
 }
-#endif
 
 
 RawSocket::RawSocket(const Socket& socket): Socket(socket)
@@ -86,12 +78,10 @@ void RawSocket::connect(const SocketAddress& address)
 }
 
 
-#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void RawSocket::bind(const SocketAddress& address, bool reuseAddress)
 {
 	impl()->bind(address, reuseAddress, reuseAddress);
 }
-#endif
 
 
 void RawSocket::bind(const SocketAddress& address, bool reuseAddress, bool reusePort)

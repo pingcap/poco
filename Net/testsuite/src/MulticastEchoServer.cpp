@@ -31,7 +31,7 @@ MulticastEchoServer::MulticastEchoServer():
 	_thread("MulticastEchoServer"),
 	_stop(false)
 {
-	_socket.bind(SocketAddress(IPAddress(), _group.port()), true, true);
+	_socket.bind(SocketAddress(IPAddress(), _group.port()), true);
 	_socket.joinGroup(_group.host(), _if);
 	_thread.start(*this);
 	_ready.wait();
