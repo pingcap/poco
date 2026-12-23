@@ -367,7 +367,7 @@ void HTTPServerTest::testChunkedRequest()
 
 void HTTPServerTest::testIdentityRequestKeepAlive()
 {
-	HTTPServer srv(new RequestHandlerFactory, 8008, true, true);
+	HTTPServer srv(new RequestHandlerFactory, true, true, 8008);
 	srv.start();
 	
 	HTTPClientSession cs("127.0.0.1", srv.socket().address().port());
@@ -398,7 +398,7 @@ void HTTPServerTest::testIdentityRequestKeepAlive()
 
 void HTTPServerTest::testChunkedRequestKeepAlive()
 {
-	HTTPServer srv(new RequestHandlerFactory, 8009, true, true);
+	HTTPServer srv(new RequestHandlerFactory, true, true, 8009);
 	srv.start();
 	
 	HTTPClientSession cs("127.0.0.1", srv.socket().address().port());
