@@ -31,7 +31,7 @@ const std::string HTTPSTestServer::LARGE_BODY(4000, 'x');
 
 
 HTTPSTestServer::HTTPSTestServer():
-	_socket(SocketAddress()),
+	_socket(SocketAddress(), true, true),
 	_thread("HTTPSTestServer"),
 	_stop(false)
 {
@@ -42,7 +42,7 @@ HTTPSTestServer::HTTPSTestServer():
 
 
 HTTPSTestServer::HTTPSTestServer(Poco::Net::Context::Ptr pContext):
-	_socket(SocketAddress(), 64, pContext),
+	_socket(SocketAddress(), true, true, 64, pContext),
 	_thread("HTTPSTestServer"),
 	_stop(false)
 {

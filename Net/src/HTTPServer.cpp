@@ -20,11 +20,19 @@ namespace Poco {
 namespace Net {
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+HTTPServer::HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, Poco::UInt16 portNumber, bool reuseAddress, bool reusePort, HTTPServerParams::Ptr pParams):
+	TCPServer(new HTTPServerConnectionFactory(pParams, pFactory), portNumber, reuseAddress, reusePort, pParams),
+	_pFactory(pFactory)
+{
+}
+#else
 HTTPServer::HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, Poco::UInt16 portNumber, HTTPServerParams::Ptr pParams):
 	TCPServer(new HTTPServerConnectionFactory(pParams, pFactory), portNumber, pParams),
 	_pFactory(pFactory)
 {
 }
+#endif
 
 
 HTTPServer::HTTPServer(HTTPRequestHandlerFactory::Ptr pFactory, const ServerSocket& socket, HTTPServerParams::Ptr pParams):

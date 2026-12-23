@@ -27,7 +27,7 @@ const std::string HTTPTestServer::LARGE_BODY(4000, 'x');
 
 
 HTTPTestServer::HTTPTestServer():
-	_socket(SocketAddress()),
+	_socket(SocketAddress(), true, true),
 	_thread("HTTPTestServer"),
 	_stop(false)
 {

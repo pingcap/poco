@@ -60,9 +60,15 @@ MulticastSocket::MulticastSocket(SocketAddress::Family family): DatagramSocket(f
 }
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+MulticastSocket::MulticastSocket(const SocketAddress& address, bool reuseAddress, bool reusePort): DatagramSocket(address, reuseAddress, reusePort)
+{
+}
+#else
 MulticastSocket::MulticastSocket(const SocketAddress& address, bool reuseAddress): DatagramSocket(address, reuseAddress)
 {
 }
+#endif
 
 
 MulticastSocket::MulticastSocket(const Socket& socket): DatagramSocket(socket)

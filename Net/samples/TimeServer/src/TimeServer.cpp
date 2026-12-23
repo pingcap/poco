@@ -175,7 +175,7 @@ protected:
 			std::string format(config().getString("TimeServer.format", DateTimeFormat::ISO8601_FORMAT));
 			
 			// set-up a server socket
-			ServerSocket svs(port);
+			ServerSocket svs(port, true, true);
 			// set-up a TCPServer instance
 			TCPServer srv(new TimeServerConnectionFactory(format), svs);
 			// start the TCPServer

@@ -44,6 +44,27 @@ public:
 		/// a ServerSocketImpl, otherwise an InvalidArgumentException
 		/// will be thrown.
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+	ServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog = 64);
+		/// Creates a server socket, binds it
+		/// to the given address and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+
+	ServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog = 64);
+		/// Creates a server socket, binds it
+		/// to the given port and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+#else
 	ServerSocket(const SocketAddress& address, int backlog = 64);
 		/// Creates a server socket, binds it
 		/// to the given address and puts it in listening
@@ -59,6 +80,7 @@ public:
 		///
 		/// After successful construction, the server socket
 		/// is ready to accept connections.
+#endif
 
 	virtual ~ServerSocket();
 		/// Destroys the StreamSocket.
@@ -70,6 +92,7 @@ public:
 		/// attaches the SocketImpl from the other socket and
 		/// increments the reference count of the SocketImpl.	
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind(const SocketAddress& address, bool reuseAddress = false);
 		/// Binds a local address to the socket.
 		///
@@ -79,6 +102,9 @@ public:
 		///
 		/// If reuseAddress is true, sets the SO_REUSEADDR
 		/// socket option.
+		///
+		/// reusePort is set to the same value as reuseAddress.
+#endif
 
 	virtual void bind(const SocketAddress& address, bool reuseAddress, bool reusePort);
 		/// Binds a local address to the socket.
@@ -93,6 +119,7 @@ public:
 		/// If reuseAddress is true, sets the SO_REUSEPORT
 		/// socket option.
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind(Poco::UInt16 port, bool reuseAddress = false);
 		/// Binds a local port to the socket.
 		///
@@ -101,6 +128,9 @@ public:
 		///
 		/// If reuseAddress is true, sets the SO_REUSEADDR
 		/// socket option.
+		///
+		/// reusePort is set to the same value as reuseAddress.
+#endif
 
 	virtual void bind(Poco::UInt16 port, bool reuseAddress, bool reusePort);
 		/// Binds a local port to the socket.
@@ -114,6 +144,7 @@ public:
 		/// If reusePort is true, sets the SO_REUSEPORT
 		/// socket option.
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind6(const SocketAddress& address, bool reuseAddress = false, bool ipV6Only = false);
 		/// Binds a local IPv6 address to the socket.
 		///
@@ -130,6 +161,9 @@ public:
 		///
 		/// If the library has not been built with IPv6 support,
 		/// a Poco::NotImplementedException will be thrown.
+		///
+		/// reusePort is set to the same value as reuseAddress.
+#endif
 
 	virtual void bind6(const SocketAddress& address, bool reuseAddress, bool reusePort,  bool ipV6Only);
 		/// Binds a local IPv6 address to the socket.
@@ -151,6 +185,7 @@ public:
 		/// If the library has not been built with IPv6 support,
 		/// a Poco::NotImplementedException will be thrown.
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 	virtual void bind6(Poco::UInt16 port, bool reuseAddress = false, bool ipV6Only = false);
 		/// Binds a local IPv6 port to the socket.
 		///
@@ -166,7 +201,10 @@ public:
 		///
 		/// If the library has not been built with IPv6 support,
 		/// a Poco::NotImplementedException will be thrown.
-		
+		///
+		/// reusePort is set to the same value as reuseAddress.
+#endif
+
 	virtual void bind6(Poco::UInt16 port, bool reuseAddress, bool reusePort, bool ipV6Only);
 		/// Binds a local IPv6 port to the socket.
 		///

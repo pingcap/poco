@@ -54,12 +54,23 @@ public:
 		/// The socket will be created for the
 		/// given address family.
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+	MulticastSocket(const SocketAddress& address, bool reuseAddress, bool reusePort);
+		/// Creates a datagram socket and binds it
+		/// to the given address.
+		///
+		/// Depending on the address family, the socket
+		/// will be either an IPv4 or an IPv6 socket.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+#else
 	MulticastSocket(const SocketAddress& address, bool reuseAddress = false);
 		/// Creates a datagram socket and binds it
 		/// to the given address.
 		///
 		/// Depending on the address family, the socket
 		/// will be either an IPv4 or an IPv6 socket.
+#endif
 
 	MulticastSocket(const Socket& socket);
 		/// Creates the DatagramSocket with the SocketImpl

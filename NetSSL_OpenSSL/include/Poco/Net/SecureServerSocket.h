@@ -51,6 +51,47 @@ public:
 		/// a SecureServerSocketImpl, otherwise an InvalidArgumentException
 		/// will be thrown.
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+	SecureServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog = 64);
+		/// Creates a server socket using the default server SSL context,
+		/// binds it to the given address and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+
+	SecureServerSocket(const SocketAddress& address, bool reuseAddress, bool reusePort, int backlog, Context::Ptr pContext);
+		/// Creates a server socket using the given SSL context, binds it
+		/// to the given address and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+
+	SecureServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog = 64);
+		/// Creates a server socket using the default server SSL context,
+		/// binds it to the given port and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+
+	SecureServerSocket(Poco::UInt16 port, bool reuseAddress, bool reusePort, int backlog, Context::Ptr pContext);
+		/// Creates a server socket using the given SSL context, binds it
+		/// to the given port and puts it in listening
+		/// state.
+		///
+		/// reuseAddress and reusePort must be specified by the caller.
+		///
+		/// After successful construction, the server socket
+		/// is ready to accept connections.
+#else
 	SecureServerSocket(const SocketAddress& address, int backlog = 64);
 		/// Creates a server socket using the default server SSL context,
 		/// binds it to the given address and puts it in listening
@@ -82,6 +123,7 @@ public:
 		///
 		/// After successful construction, the server socket
 		/// is ready to accept connections.
+#endif
 
 	virtual ~SecureServerSocket();
 		/// Destroys the StreamSocket.

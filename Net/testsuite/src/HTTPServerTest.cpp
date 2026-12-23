@@ -257,7 +257,7 @@ namespace
 		// has seen the end of the preceding response; a write to the connection the
 		// client has already closed must not kill the test process with SIGPIPE.
 		__sighandler_t pOldSigPipeHandler = signal(SIGPIPE, SIG_IGN);
-		ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0));
+		ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0), true, true);
 		HTTPServer srv(new RequestHandlerFactory, svs, pParams);
 		srv.start();
 
@@ -297,7 +297,7 @@ HTTPServerTest::~HTTPServerTest()
 
 void HTTPServerTest::testIdentityRequest()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -320,7 +320,7 @@ void HTTPServerTest::testIdentityRequest()
 
 void HTTPServerTest::testPutIdentityRequest()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -343,7 +343,7 @@ void HTTPServerTest::testPutIdentityRequest()
 
 void HTTPServerTest::testChunkedRequest()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -367,7 +367,7 @@ void HTTPServerTest::testChunkedRequest()
 
 void HTTPServerTest::testIdentityRequestKeepAlive()
 {
-	HTTPServer srv(new RequestHandlerFactory, 8008);
+	HTTPServer srv(new RequestHandlerFactory, 8008, true, true);
 	srv.start();
 	
 	HTTPClientSession cs("127.0.0.1", srv.socket().address().port());
@@ -398,7 +398,7 @@ void HTTPServerTest::testIdentityRequestKeepAlive()
 
 void HTTPServerTest::testChunkedRequestKeepAlive()
 {
-	HTTPServer srv(new RequestHandlerFactory, 8009);
+	HTTPServer srv(new RequestHandlerFactory, 8009, true, true);
 	srv.start();
 	
 	HTTPClientSession cs("127.0.0.1", srv.socket().address().port());
@@ -430,7 +430,7 @@ void HTTPServerTest::testChunkedRequestKeepAlive()
 
 void HTTPServerTest::testMaxKeepAlive()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(true);
 	pParams->setMaxKeepAliveRequests(4);
@@ -485,7 +485,7 @@ void HTTPServerTest::testMaxKeepAlive()
 
 void HTTPServerTest::testKeepAliveTimeout()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(true);
 	pParams->setMaxKeepAliveRequests(4);
@@ -531,7 +531,7 @@ void HTTPServerTest::testKeepAliveTimeout()
 
 void HTTPServerTest::test100Continue()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -555,7 +555,7 @@ void HTTPServerTest::test100Continue()
 
 void HTTPServerTest::testRedirect()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -575,7 +575,7 @@ void HTTPServerTest::testRedirect()
 
 void HTTPServerTest::testAuth()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -595,7 +595,7 @@ void HTTPServerTest::testAuth()
 
 void HTTPServerTest::testNotImpl()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -614,7 +614,7 @@ void HTTPServerTest::testNotImpl()
 
 void HTTPServerTest::testBuffer()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -669,7 +669,7 @@ namespace
 
 void HTTPServerTest::testFramingConflicts()
 {
-	ServerSocket svs(0);
+	ServerSocket svs(0, true, true);
 	HTTPServerParams* pParams = new HTTPServerParams;
 	pParams->setKeepAlive(false);
 	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
@@ -779,7 +779,7 @@ void HTTPServerTest::testLargeUnreadRequestBody()
 
 void HTTPServerTest::testResponseBeforeUnreadRequestBody()
 {
-	ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0));
+	ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0), true, true);
 	HTTPServer srv(new RequestHandlerFactory, svs, new HTTPServerParams);
 	srv.start();
 
@@ -869,7 +869,7 @@ void HTTPServerTest::testHandlerNonBlockingReadThenBlocking()
 	{
 		HTTPServerParams* pParams = new HTTPServerParams;
 		pParams->setTimeout(Poco::Timespan(5, 0));
-		ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0));
+		ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0), true, true);
 		HTTPServer srv(new RequestHandlerFactory, svs, pParams);
 		srv.start();
 

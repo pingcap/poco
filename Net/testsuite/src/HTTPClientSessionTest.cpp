@@ -358,7 +358,7 @@ void HTTPClientSessionTest::tearDown()
 
 void HTTPClientSessionTest::testInvalidRequestKeepsConnection()
 {
-	ServerSocket server(SocketAddress("127.0.0.1", 0));
+	ServerSocket server(SocketAddress("127.0.0.1", 0), true, true);
 	HTTPClientSession cs("127.0.0.1", server.address().port());
 	cs.setKeepAlive(true);
 	cs.setTimeout(Poco::Timespan(10, 0));

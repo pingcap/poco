@@ -189,7 +189,7 @@ protected:
 			pParams->setMaxThreads(maxThreads);
 			
 			// set-up a server socket
-			ServerSocket svs(port);
+			ServerSocket svs(port, true, true);
 			// set-up a HTTPServer instance
 			HTTPServer srv(new TimeRequestHandlerFactory(format), svs, pParams);
 			// start the HTTPServer

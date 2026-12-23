@@ -85,7 +85,7 @@ TCPServerTest::~TCPServerTest()
 
 void TCPServerTest::testOneConnection()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), svs);
 	srv.start();
 	assert (srv.currentConnections() == 0);
@@ -113,7 +113,7 @@ void TCPServerTest::testOneConnection()
 
 void TCPServerTest::testTwoConnections()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), svs);
 	srv.start();
 	assert (srv.currentConnections() == 0);
@@ -156,7 +156,7 @@ void TCPServerTest::testTwoConnections()
 
 void TCPServerTest::testMultiConnections()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	TCPServerParams* pParams = new TCPServerParams;
 	pParams->setMaxThreads(4);
 	pParams->setMaxQueued(4);
@@ -249,7 +249,7 @@ void TCPServerTest::testMultiConnections()
 
 void TCPServerTest::testReuseSocket()
 {
-	SecureServerSocket svs(0);
+	SecureServerSocket svs(0, true, true);
 	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), svs);
 	srv.start();
 	assert (srv.currentConnections() == 0);
@@ -307,7 +307,7 @@ void TCPServerTest::testReuseSession()
 	pServerContext->setSessionCacheSize(1000);
 	pServerContext->disableStatelessSessionResumption();
 	
-	SecureServerSocket svs(0, 64, pServerContext);
+	SecureServerSocket svs(0, true, true, 64, pServerContext);
 	TCPServer srv(new TCPServerConnectionFactoryImpl<EchoConnection>(), svs);
 	srv.start();
 	assert (srv.currentConnections() == 0);

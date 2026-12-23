@@ -34,10 +34,17 @@ DatagramSocket::DatagramSocket(SocketAddress::Family family): Socket(new Datagra
 }
 
 
+#if defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
+DatagramSocket::DatagramSocket(const SocketAddress& address, bool reuseAddress, bool reusePort): Socket(new DatagramSocketImpl(address.family()))
+{
+	bind(address, reuseAddress, reusePort);
+}
+#else
 DatagramSocket::DatagramSocket(const SocketAddress& address, bool reuseAddress): Socket(new DatagramSocketImpl(address.family()))
 {
 	bind(address, reuseAddress);
 }
+#endif
 
 
 DatagramSocket::DatagramSocket(const Socket& socket): Socket(socket)
@@ -75,10 +82,12 @@ void DatagramSocket::connect(const SocketAddress& address)
 }
 
 
+#if !defined(POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT)
 void DatagramSocket::bind(const SocketAddress& address, bool reuseAddress)
 {
-	impl()->bind(address, reuseAddress);
+	impl()->bind(address, reuseAddress, reuseAddress);
 }
+#endif
 
 
 void DatagramSocket::bind(const SocketAddress& address, bool reuseAddress, bool reusePort)

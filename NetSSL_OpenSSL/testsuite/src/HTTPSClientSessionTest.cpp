@@ -211,7 +211,7 @@ void HTTPSClientSessionTest::testPostLargeChunked()
 
 void HTTPSClientSessionTest::testPostLargeChunkedKeepAlive()
 {
-	SecureServerSocket svs(32322);
+	SecureServerSocket svs(32322, true, true);
 	HTTPServer srv(new TestRequestHandlerFactory(), svs, new HTTPServerParams());
 	srv.start();
 	try
