@@ -56,7 +56,7 @@ MessageHeader::MessageHeader():
 MessageHeader::MessageHeader(const MessageHeader& messageHeader):
 	NameValueCollection(messageHeader),
 	_fieldLimit(DFL_FIELD_LIMIT),
-	_strictParsing(false)
+	_strictParsing(messageHeader._strictParsing)
 {
 }
 
@@ -69,6 +69,7 @@ MessageHeader::~MessageHeader()
 MessageHeader& MessageHeader::operator = (const MessageHeader& messageHeader)
 {
 	NameValueCollection::operator = (messageHeader);
+	_strictParsing = messageHeader._strictParsing;
 	return *this;
 }
 

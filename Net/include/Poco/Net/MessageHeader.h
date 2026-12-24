@@ -57,13 +57,14 @@ public:
 
 	MessageHeader(const MessageHeader& messageHeader);
 		/// Creates the MessageHeader by copying
-		/// another one.
+		/// another one, including its strict parsing flag.
 
 	virtual ~MessageHeader();
 		/// Destroys the MessageHeader.
 
 	MessageHeader& operator = (const MessageHeader& messageHeader);
-		/// Assigns the content of another MessageHeader.
+		/// Assigns the content of another MessageHeader,
+		/// including its strict parsing flag.
 
 	virtual void write(std::ostream& ostr) const;
 		/// Writes the message header to the given output stream.

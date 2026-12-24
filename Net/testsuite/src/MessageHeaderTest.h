@@ -44,6 +44,7 @@ public:
 	void testNoDecodeFramingHeaders();
 	void testStrictFieldName();
 	void testStrictValueWhitespace();
+	void testStrictParsingCopy();
 	void testFieldLimitLinesWithoutColon();
 	void testWriteInvalidFieldValue();
 	void testWriteInvalidFieldName();
