@@ -446,6 +446,24 @@ void MessageHeaderTest::testStrictValueWhitespace()
 }
 
 
+void MessageHeaderTest::testStrictParsingCopy()
+{
+	for (const bool strict: {false, true})
+	{
+		MessageHeader src;
+		src.setStrictParsing(strict);
+
+		MessageHeader copy(src);
+		assert (copy.getStrictParsing() == strict);
+
+		MessageHeader assigned;
+		assigned.setStrictParsing(!strict);
+		assigned = src;
+		assert (assigned.getStrictParsing() == strict);
+	}
+}
+
+
 void MessageHeaderTest::testFieldLimitLinesWithoutColon()
 {
 	std::string s;
@@ -602,6 +620,7 @@ CppUnit::Test* MessageHeaderTest::suite()
 	CppUnit_addTest(pSuite, MessageHeaderTest, testNoDecodeFramingHeaders);
 	CppUnit_addTest(pSuite, MessageHeaderTest, testStrictFieldName);
 	CppUnit_addTest(pSuite, MessageHeaderTest, testStrictValueWhitespace);
+	CppUnit_addTest(pSuite, MessageHeaderTest, testStrictParsingCopy);
 	CppUnit_addTest(pSuite, MessageHeaderTest, testFieldLimitLinesWithoutColon);
 	CppUnit_addTest(pSuite, MessageHeaderTest, testWriteInvalidFieldValue);
 	CppUnit_addTest(pSuite, MessageHeaderTest, testWriteInvalidFieldName);
