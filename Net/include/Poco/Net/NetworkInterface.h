@@ -41,10 +41,6 @@ class NetworkInterfaceImpl;
 class Net_API NetworkInterface
 	/// This class represents a network interface.
 	///
-	/// NetworkInterface is used with MulticastSocket to specify
-	/// multicast interfaces for sending and receiving multicast
-	/// messages.
-	///
 	/// The class also provides static member functions for
 	/// enumerating or searching network interfaces and their
 	/// respective configuration values.

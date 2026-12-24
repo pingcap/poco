@@ -148,8 +148,8 @@
 
 
 // Require socket bind()/bind6() callers, including SocketImpl,
-// ServerSocket, SecureServerSocket, DatagramSocket, RawSocket and
-// MulticastSocket, to pass reusePort explicitly. The CMake option
+// ServerSocket, SecureServerSocket, DatagramSocket, TCPServer and
+// HTTPServer, to pass reusePort explicitly. The CMake option
 // POCO_NET_SOCKETIMPL_BIND_REQUIRE_REUSEPORT defines this by default.
 // Leave that option OFF to keep the overloads that infer reusePort
 // from reuseAddress.

@@ -7,18 +7,17 @@
 include $(POCO_BASE)/build/rules/global
 
 objects = \
-	DNSTest HTTPServerTestSuite MulticastSocketTest SocketStreamTest \
+	DNSTest HTTPServerTestSuite SocketStreamTest \
 	DatagramSocketTest SocketTest \
 	Driver HTTPTestServer SocketsTestSuite \
 	EchoServer HTTPTestSuite NameValueCollectionTest TCPServerTest \
 	HTTPClientSessionTest IPAddressTest NetCoreTestSuite TCPServerTestSuite \
 	HTTPRequestTest MessageHeaderTest NetTestSuite UDPEchoServer \
 	HTTPResponseTest MessagesTestSuite NetworkInterfaceTest \
-	HTTPServerTest MulticastEchoServer SocketAddressTest \
+	HTTPServerTest SocketAddressTest \
 	HTTPCookieTest HTTPCredentialsTest MediaTypeTest \
 	HTTPClientTestSuite \
 	SocketReactorTest ReactorTestSuite \
-	RawSocketTest \
 	WebSocketTest WebSocketTestSuite \
 	PollSetTest
 
