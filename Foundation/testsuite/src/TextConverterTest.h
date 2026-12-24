@@ -33,8 +33,11 @@ public:
 	void testCP1250toUTF8();
 	void testCP1251toUTF8();
 	void testCP1252toUTF8();
-	void testErrors();
 	void testFaultyEncoding();
+	void testInvalidBuffer();
+	void testEmptyBuffer();
+	void testStringView();
+	void testErrors();
 
 	void setUp();
 	void tearDown();

@@ -17,6 +17,7 @@
 #include "Poco/UTF8Encoding.h"
 #include "Poco/UTF16Encoding.h"
 #include "Poco/Exception.h"
+#include <type_traits>
 
 
 using Poco::AssertionViolationException;
@@ -25,6 +26,17 @@ using Poco::TextEncoding;
 using Poco::Latin1Encoding;
 using Poco::UTF8Encoding;
 using Poco::UTF16Encoding;
+
+
+static_assert(std::is_constructible_v<TextBufferIterator, const char*, const UTF8Encoding&>);
+static_assert(!std::is_constructible_v<TextBufferIterator, const char*, UTF8Encoding>);
+
+static_assert(std::is_constructible_v<TextBufferIterator, const char*, std::size_t, const UTF8Encoding&>);
+static_assert(!std::is_constructible_v<TextBufferIterator, const char*, std::size_t, UTF8Encoding>);
+
+static_assert(std::is_constructible_v<TextBufferIterator, const char*, const char*, const UTF8Encoding&>);
+static_assert(!std::is_constructible_v<TextBufferIterator, const char*, const char*, UTF8Encoding>,
+	"TextBufferIterator must not accept temporary encodings, as they would dangle");
 
 
 TextBufferIteratorTest::TextBufferIteratorTest(const std::string& rName): CppUnit::TestCase(rName)

@@ -61,11 +61,6 @@ TextBufferIterator::TextBufferIterator(const char* pEnd):
 }
 
 
-TextBufferIterator::~TextBufferIterator()
-{
-}
-
-
 TextBufferIterator::TextBufferIterator(const TextBufferIterator& it):
 	_pEncoding(it._pEncoding),
 	_it(it._it),

@@ -13,6 +13,7 @@
 #include "CppUnit/TestCaller.h"
 #include "CppUnit/TestSuite.h"
 #include "Poco/TextConverter.h"
+#include "Poco/Exception.h"
 #include "Poco/ASCIIEncoding.h"
 #include "Poco/Latin1Encoding.h"
 #include "Poco/Latin2Encoding.h"
@@ -21,12 +22,22 @@
 #include "Poco/Windows1251Encoding.h"
 #include "Poco/Windows1252Encoding.h"
 #include "Poco/UTF8Encoding.h"
+#include "Poco/Unicode.h"
+#include <string_view>
+#include <type_traits>
 
 
 using namespace Poco;
 
 
-TextConverterTest::TextConverterTest(const std::string& rName): CppUnit::TestCase(rName)
+static_assert(std::is_constructible_v<TextConverter, const UTF8Encoding&, const ASCIIEncoding&>);
+static_assert(!std::is_constructible_v<TextConverter, UTF8Encoding, const ASCIIEncoding&>);
+static_assert(!std::is_constructible_v<TextConverter, const UTF8Encoding&, ASCIIEncoding>);
+static_assert(!std::is_constructible_v<TextConverter, UTF8Encoding, ASCIIEncoding>,
+	"TextConverter must not accept temporary encodings, as they would dangle");
+
+
+TextConverterTest::TextConverterTest(const std::string& name): CppUnit::TestCase(name)
 {
 }
 
@@ -40,39 +51,39 @@ void TextConverterTest::testIdentityASCII()
 {
 	ASCIIEncoding encoding;
 	TextConverter converter(encoding, encoding);
-	
+
 	std::string empty;
 	std::string result0;
-	int errors = converter.convert(empty, result0);
-	assert (result0 == empty);
-	assert (errors == 0);
-	
+	std::size_t errors = converter.convert(empty, result0);
+	assertTrue (result0 == empty);
+	assertTrue (errors == 0);
+
 	std::string fooBar = "foo bar";
 	std::string result1;
 	errors = converter.convert(fooBar, result1);
-	assert (result1 == fooBar);
-	assert (errors == 0);
+	assertTrue (result1 == fooBar);
+	assertTrue (errors == 0);
 
 	std::string result2;
-	errors = converter.convert(fooBar.data(), (int) fooBar.length(), result2);
-	assert (result2 == fooBar);
-	assert (errors == 0);
+	errors = converter.convert(fooBar.data(), fooBar.length(), result2);
+	assertTrue (result2 == fooBar);
+	assertTrue (errors == 0);
 
 	std::string result3;
 	errors = converter.convert("", 0, result3);
-	assert (result3.empty());
-	assert (errors == 0);
-	
+	assertTrue (result3.empty());
+	assertTrue (errors == 0);
+
 	std::string x = "x";
 	std::string result4;
 	errors = converter.convert(x, result4);
-	assert (result4 == x);
-	assert (errors == 0);
+	assertTrue (result4 == x);
+	assertTrue (errors == 0);
 
 	std::string result5;
 	errors = converter.convert("x", 1, result5);
-	assert (result5 == x);
-	assert (errors == 0);
+	assertTrue (result5 == x);
+	assertTrue (errors == 0);
 }
 
 
@@ -80,63 +91,63 @@ void TextConverterTest::testIdentityUTF8()
 {
 	UTF8Encoding encoding;
 	TextConverter converter(encoding, encoding);
-	
+
 	std::string empty;
 	std::string result0;
-	int errors = converter.convert(empty, result0);
-	assert (result0 == empty);
-	assert (errors == 0);
-	
+	std::size_t errors = converter.convert(empty, result0);
+	assertTrue (result0 == empty);
+	assertTrue (errors == 0);
+
 	std::string fooBar = "foo bar";
 	std::string result1;
 	errors = converter.convert(fooBar, result1);
-	assert (result1 == fooBar);
-	assert (errors == 0);
+	assertTrue (result1 == fooBar);
+	assertTrue (errors == 0);
 
 	std::string result2;
-	errors = converter.convert(fooBar.data(), (int) fooBar.length(), result2);
-	assert (result2 == fooBar);
-	assert (errors == 0);
+	errors = converter.convert(fooBar.data(), fooBar.length(), result2);
+	assertTrue (result2 == fooBar);
+	assertTrue (errors == 0);
 
 	std::string result3;
 	errors = converter.convert("", 0, result3);
-	assert (result3.empty());
-	assert (errors == 0);
-	
+	assertTrue (result3.empty());
+	assertTrue (errors == 0);
+
 	const unsigned char greek[] = {0x20, 0xce, 0xba, 0xe1, 0xbd, 0xb9, 0xcf, 0x83, 0xce, 0xbc, 0xce, 0xb5, 0x20, 0x00};
 	std::string text((const char*) greek);
-	
+
 	std::string result4;
 	errors = converter.convert(text, result4);
-	assert (result4 == text);
-	assert (errors == 0);
-	
+	assertTrue (result4 == text);
+	assertTrue (errors == 0);
+
 	std::string result5;
 	errors = converter.convert((char*) greek, 13, result5);
-	assert (result5 == text);
-	assert (errors == 0);
-	
+	assertTrue (result5 == text);
+	assertTrue (errors == 0);
+
 	std::string x = "x";
 	std::string result6;
 	errors = converter.convert(x, result6);
-	assert (result6 == x);
-	assert (errors == 0);
+	assertTrue (result6 == x);
+	assertTrue (errors == 0);
 
 	std::string result7;
 	errors = converter.convert("x", 1, result7);
-	assert (result7 == x);
-	assert (errors == 0);
-	
+	assertTrue (result7 == x);
+	assertTrue (errors == 0);
+
 	std::string utfChar((char*) greek + 1, 2);
 	std::string result8;
 	errors = converter.convert(utfChar, result8);
-	assert (result8 == utfChar);
-	assert (errors == 0);
-	
+	assertTrue (result8 == utfChar);
+	assertTrue (errors == 0);
+
 	std::string result9;
 	errors = converter.convert((char*) greek + 1, 2, result9);
-	assert (result9 == utfChar);
-	assert (errors == 0);
+	assertTrue (result9 == utfChar);
+	assertTrue (errors == 0);
 }
 
 
@@ -149,13 +160,13 @@ void TextConverterTest::testUTF8toASCII()
 	const unsigned char greek[] = {0x20, 0xce, 0xba, 0xe1, 0xbd, 0xb9, 0xcf, 0x83, 0xce, 0xbc, 0xce, 0xb5, 0x20, 0x41, 0x42, 0x00};
 	std::string text((const char*) greek);
 	std::string result0;
-	int errors = converter.convert(text, result0);
-	assert (result0 == " ????? AB");
-	assert (errors == 0);
-	
+	std::size_t errors = converter.convert(text, result0);
+	assertTrue (result0 == " ????? AB");
+	assertTrue (errors == 0);
+
 	std::string result1;
 	errors = converter.convert("abcde", 5, result1);
-	assert (result1 == "abcde");
+	assertTrue (result1 == "abcde");
 }
 
 
@@ -164,22 +175,22 @@ void TextConverterTest::testLatin1toUTF8()
 	Latin1Encoding latin1Encoding;
 	UTF8Encoding utf8Encoding;
 	TextConverter converter(latin1Encoding, utf8Encoding);
-	
+
 	const unsigned char latin1Chars[] = {'g', 252, 'n', 't', 'e', 'r', 0};
 	const unsigned char utf8Chars[]   = {'g', 195, 188, 'n', 't', 'e', 'r', 0};
 	std::string latin1Text((const char*) latin1Chars);
 	std::string utf8Text((const char*) utf8Chars);
-	
+
 	std::string result0;
-	int errors = converter.convert(latin1Text, result0);
-	assert (result0 == utf8Text);
-	assert (errors == 0);
+	std::size_t errors = converter.convert(latin1Text, result0);
+	assertTrue (result0 == utf8Text);
+	assertTrue (errors == 0);
 	assertEqual((long) result0.size(), 7);
-	
+
 	std::string result1;
 	errors = converter.convert(latin1Chars, 6, result1);
-	assert (result1 == utf8Text);
-	assert (errors == 0);
+	assertTrue (result1 == utf8Text);
+	assertTrue (errors == 0);
 }
 
 
@@ -196,7 +207,7 @@ void TextConverterTest::testLatin2toUTF8()
 	std::string utf8Text((const char*) utf8Chars);
 
 	std::string result0;
-	int errors = converter.convert(latinText, result0);
+	std::size_t errors = converter.convert(latinText, result0);
 	assertEqual (result0, utf8Text);
 	assertEqual (errors, 0);
 	assertEqual((long) result0.size(), 49);
@@ -222,7 +233,7 @@ void TextConverterTest::testLatin9toUTF8()
 	std::string utf8Text((const char*) utf8Chars);
 
 	std::string result0;
-	int errors = converter.convert(latinText, result0);
+	std::size_t errors = converter.convert(latinText, result0);
 	assertEqual (result0, utf8Text);
 	assertEqual (errors, 0);
 	assertEqual((long) result0.size(), 43);
@@ -248,7 +259,7 @@ void TextConverterTest::testCP1250toUTF8()
 	std::string utf8Text((const char*) utf8Chars);
 
 	std::string result0;
-	int errors = converter.convert(latinText, result0);
+	std::size_t errors = converter.convert(latinText, result0);
 	assertEqual (result0, utf8Text);
 	assertEqual (errors, 0);
 	assertEqual((long) result0.size(), 49);
@@ -273,7 +284,7 @@ void TextConverterTest::testCP1251toUTF8()
 	std::string utf8Text((const char*) utf8Chars);
 
 	std::string result0;
-	int errors = converter.convert(latinText, result0);
+	std::size_t errors = converter.convert(latinText, result0);
 	assertEqual (result0, utf8Text);
 	assertEqual (errors, 0);
 	assertEqual((long) result0.size(), 62);
@@ -299,7 +310,7 @@ void TextConverterTest::testCP1252toUTF8()
 	std::string utf8Text((const char*) utf8Chars);
 
 	std::string result0;
-	int errors = converter.convert(latinText, result0);
+	std::size_t errors = converter.convert(latinText, result0);
 	assertEqual(result0, utf8Text);
 	assertEqual(errors, 0);
 	assertEqual((long) result0.size(), 43);
@@ -312,6 +323,106 @@ void TextConverterTest::testCP1252toUTF8()
 }
 
 
+void TextConverterTest::testFaultyEncoding()
+{
+	FaultyEncoding faultyEncoding(-2);
+	ASCIIEncoding asciiEncoding;
+	TextConverter converter(faultyEncoding, asciiEncoding);
+
+	std::string result0;
+	std::size_t errors = converter.convert("ab", 2, result0);
+	assertEqual (result0, "?");
+	assertEqual (errors, 1);
+
+	std::string result1;
+	errors = converter.convert("ab", result1);
+	assertEqual (result1, "?");
+	assertEqual (errors, 1);
+
+	// Every sequence the encoding gives up on is an error of its own.
+	std::string result2;
+	errors = converter.convert("abcd", result2);
+	assertEqual (result2, "??");
+	assertEqual (errors, 2);
+}
+
+
+void TextConverterTest::testInvalidBuffer()
+{
+	ASCIIEncoding encoding;
+	TextConverter converter(encoding, encoding);
+	const std::string unchanged = "unchanged";
+	std::string result = unchanged;
+
+	try
+	{
+		converter.convert(nullptr, 1, result);
+		fail ("must fail");
+	}
+	catch (NullPointerException&)
+	{
+	}
+	assertEqual (result, unchanged);
+}
+
+
+void TextConverterTest::testEmptyBuffer()
+{
+	ASCIIEncoding encoding;
+	TextConverter converter(encoding, encoding);
+	const std::string unchanged = "unchanged";
+	std::string result = unchanged;
+
+	std::size_t errors = converter.convert(nullptr, 0, result);
+	assertEqual (result, unchanged);
+	assertEqual (errors, 0);
+
+	errors = converter.convert("x", 0, result);
+	assertEqual (result, unchanged);
+	assertEqual (errors, 0);
+}
+
+
+void TextConverterTest::testStringView()
+{
+	UTF8Encoding utf8Encoding;
+	Latin1Encoding latin1Encoding;
+	TextConverter converter(utf8Encoding, latin1Encoding);
+	const std::string text = "abc\xc3\xa4" "def";
+
+	std::string result0;
+	std::size_t errors = converter.convert(std::string_view(text).substr(2, 3), result0);
+	assertEqual (result0, "c\xe4");
+	assertEqual (errors, 0);
+
+	// The bytes after the view would complete the sequence that the view cuts off.
+	std::string result1;
+	errors = converter.convert(std::string_view(text).substr(2, 2), result1);
+	assertEqual (result1, "c?");
+	assertEqual (errors, 1);
+
+	const std::string unchanged = "unchanged";
+	std::string result2 = unchanged;
+	errors = converter.convert(std::string_view(), result2);
+	assertEqual (result2, unchanged);
+	assertEqual (errors, 0);
+
+	std::string result3;
+	errors = converter.convert("abc", result3, Unicode::toUpper);
+	assertEqual (result3, "ABC");
+	assertEqual (errors, 0);
+
+	// The source is the destination, whose storage the first append
+	// reallocates.
+	std::string result4(32, 'a');
+	result4.append("\xc3\xa4");
+	result4.shrink_to_fit();
+	errors = converter.convert(result4, result4);
+	assertEqual (result4, std::string(32, 'a') + "\xc3\xa4" + std::string(32, 'a') + "\xe4");
+	assertEqual (errors, 0);
+}
+
+
 void TextConverterTest::testErrors()
 {
 	UTF8Encoding utf8Encoding;
@@ -320,29 +431,10 @@ void TextConverterTest::testErrors()
 
 	const unsigned char badChars[] = {'a', 'b', 255, 'c', 254, 0};
 	std::string badText((const char*) badChars);
-	
+
 	std::string result;
-	int errors = converter.convert(badText, result);
-	assert (errors == 2);
-}
-
-
-void TextConverterTest::testFaultyEncoding()
-{
-	FaultyEncoding faultyEncoding(-2);
-	ASCIIEncoding asciiEncoding;
-	TextConverter converter(faultyEncoding, asciiEncoding);
-
-	std::string result0;
-	int errors = converter.convert("ab", 2, result0);
-	assert (result0 == "?");
-	assert (errors == 1);
-
-	// Every sequence the encoding gives up on is an error of its own.
-	std::string result1;
-	errors = converter.convert("abcd", 4, result1);
-	assert (result1 == "??");
-	assert (errors == 2);
+	std::size_t errors = converter.convert(badText, result);
+	assertTrue (errors == 2);
 }
 
 
@@ -369,8 +461,11 @@ CppUnit::Test* TextConverterTest::suite()
 	CppUnit_addTest(pSuite, TextConverterTest, testCP1250toUTF8);
 	CppUnit_addTest(pSuite, TextConverterTest, testCP1251toUTF8);
 	CppUnit_addTest(pSuite, TextConverterTest, testCP1252toUTF8);
-	CppUnit_addTest(pSuite, TextConverterTest, testErrors);
 	CppUnit_addTest(pSuite, TextConverterTest, testFaultyEncoding);
+	CppUnit_addTest(pSuite, TextConverterTest, testInvalidBuffer);
+	CppUnit_addTest(pSuite, TextConverterTest, testEmptyBuffer);
+	CppUnit_addTest(pSuite, TextConverterTest, testStringView);
+	CppUnit_addTest(pSuite, TextConverterTest, testErrors);
 
 	return pSuite;
 }

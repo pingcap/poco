@@ -213,7 +213,7 @@ BinaryWriter& BinaryWriter::write(const char* value, std::size_t length)
 	if (_pTextConverter)
 	{
 		std::string converted;
-		_pTextConverter->convert(value, static_cast<int>(length), converted);
+		_pTextConverter->convert(value, length, converted);
 		UInt32 convertedLength = (UInt32) converted.length();
 		write7BitEncoded(convertedLength);
 		_ostr.write(converted.data(), convertedLength);
