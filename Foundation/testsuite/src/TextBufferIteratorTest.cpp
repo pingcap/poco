@@ -9,15 +9,19 @@
 
 
 #include "TextBufferIteratorTest.h"
+#include "FaultyEncoding.h"
 #include "CppUnit/TestCaller.h"
 #include "CppUnit/TestSuite.h"
 #include "Poco/TextBufferIterator.h"
 #include "Poco/Latin1Encoding.h"
 #include "Poco/UTF8Encoding.h"
 #include "Poco/UTF16Encoding.h"
+#include "Poco/Exception.h"
 
 
+using Poco::AssertionViolationException;
 using Poco::TextBufferIterator;
+using Poco::TextEncoding;
 using Poco::Latin1Encoding;
 using Poco::UTF8Encoding;
 using Poco::UTF16Encoding;
@@ -220,6 +224,34 @@ void TextBufferIteratorTest::testUTF16Supplementary()
 }
 
 
+void TextBufferIteratorTest::testFaultyEncoding1()
+{
+	FaultyEncoding encoding(-2);
+	std::string text("ab");
+	TextBufferIterator it(text.data(), text.size(), encoding);
+	TextBufferIterator end(it.end());
+	assertTrue (*it == -1);
+	++it;
+	assertTrue (it == end);
+}
+
+
+void TextBufferIteratorTest::testFaultyEncoding2()
+{
+	FaultyEncoding encoding(-TextEncoding::MAX_SEQUENCE_LENGTH - 1);
+	std::string text(TextEncoding::MAX_SEQUENCE_LENGTH + 1, 'a');
+	TextBufferIterator it(text.data(), text.size(), encoding);
+	try
+	{
+		++it;
+		fail ("must fail");
+	}
+	catch (AssertionViolationException&)
+	{
+	}
+}
+
+
 void TextBufferIteratorTest::testSwap()
 {
 	Latin1Encoding encoding;
@@ -258,6 +290,8 @@ CppUnit::Test* TextBufferIteratorTest::suite()
 	CppUnit_addTest(pSuite, TextBufferIteratorTest, testUTF8);
 	CppUnit_addTest(pSuite, TextBufferIteratorTest, testUTF8Supplementary);
 	CppUnit_addTest(pSuite, TextBufferIteratorTest, testUTF16Supplementary);
+	CppUnit_addTest(pSuite, TextBufferIteratorTest, testFaultyEncoding1);
+	CppUnit_addTest(pSuite, TextBufferIteratorTest, testFaultyEncoding2);
 	CppUnit_addTest(pSuite, TextBufferIteratorTest, testSwap);
 
 	return pSuite;

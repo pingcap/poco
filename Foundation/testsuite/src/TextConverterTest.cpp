@@ -9,6 +9,7 @@
 
 
 #include "TextConverterTest.h"
+#include "FaultyEncoding.h"
 #include "CppUnit/TestCaller.h"
 #include "CppUnit/TestSuite.h"
 #include "Poco/TextConverter.h"
@@ -326,6 +327,25 @@ void TextConverterTest::testErrors()
 }
 
 
+void TextConverterTest::testFaultyEncoding()
+{
+	FaultyEncoding faultyEncoding(-2);
+	ASCIIEncoding asciiEncoding;
+	TextConverter converter(faultyEncoding, asciiEncoding);
+
+	std::string result0;
+	int errors = converter.convert("ab", 2, result0);
+	assert (result0 == "?");
+	assert (errors == 1);
+
+	// Every sequence the encoding gives up on is an error of its own.
+	std::string result1;
+	errors = converter.convert("abcd", 4, result1);
+	assert (result1 == "??");
+	assert (errors == 2);
+}
+
+
 void TextConverterTest::setUp()
 {
 }
@@ -350,6 +370,7 @@ CppUnit::Test* TextConverterTest::suite()
 	CppUnit_addTest(pSuite, TextConverterTest, testCP1251toUTF8);
 	CppUnit_addTest(pSuite, TextConverterTest, testCP1252toUTF8);
 	CppUnit_addTest(pSuite, TextConverterTest, testErrors);
+	CppUnit_addTest(pSuite, TextConverterTest, testFaultyEncoding);
 
 	return pSuite;
 }
