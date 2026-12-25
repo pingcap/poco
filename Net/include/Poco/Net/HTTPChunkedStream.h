@@ -49,9 +49,19 @@ protected:
 	int writeToDevice(const char* buffer, std::streamsize length);
 
 private:
+	enum class ReadState
+	{
+		SIZE,
+		DATA,
+		DATA_CRLF,
+		DONE,
+		FAILED
+	};
+
 	HTTPSession&    _session;
 	openmode        _mode;
 	std::streamsize _chunk;
+	ReadState       _readState;
 	std::string     _chunkBuffer;
 };
 

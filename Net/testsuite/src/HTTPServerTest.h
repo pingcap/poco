@@ -47,6 +47,10 @@ public:
 	void testNonBlockingHandlerClosesConnection();
 	void testHandlerNonBlockingReadThenBlocking();
 	void testHighByteInHeaderAndChunk();
+	void testHeaderLineBufferBoundary();
+	void testRequestLineBufferBoundary();
+	void testChunkedTrailerLines();
+	void testMalformedChunkedFraming();
 
 	void setUp();
 	void tearDown();

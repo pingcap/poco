@@ -16,6 +16,7 @@
 #include "Poco/Net/AbstractHTTPRequestHandler.h"
 #include "Poco/Net/HTTPRequestHandlerFactory.h"
 #include "Poco/Net/HTTPClientSession.h"
+#include "Poco/Net/HTTPBufferAllocator.h"
 #include "Poco/Net/HTTPRequest.h"
 #include "Poco/Net/HTTPServerRequest.h"
 #include "Poco/Net/HTTPServerRequestImpl.h"
@@ -173,7 +174,7 @@ namespace
 		{
 			if (request.getURI() == "/echoBody")
 				return new EchoBodyRequestHandler;
-			else if (request.getURI() == "/echoHeader")
+			else if (request.getURI().compare(0, 11, "/echoHeader") == 0)
 				return new EchoHeaderRequestHandler;
 			else if (request.getURI() == "/redirect")
 				return new RedirectRequestHandler();
@@ -891,6 +892,148 @@ void HTTPServerTest::testHandlerNonBlockingReadThenBlocking()
 }
 
 
+void HTTPServerTest::testHeaderLineBufferBoundary()
+{
+	const std::size_t chunkSize = Poco::Net::HTTPBufferAllocator::BUFFER_SIZE - 4;
+	const std::string fieldPrefix("X-Long: ");
+	const std::size_t lineLengths[] = {
+		chunkSize - 1,
+		chunkSize,
+		chunkSize + 1,
+		2 * chunkSize - 1,
+		2 * chunkSize,
+		2 * chunkSize + 1
+	};
+
+	ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0), true, true);
+	HTTPServerParams::Ptr pParams = new HTTPServerParams;
+	pParams->setKeepAlive(true);
+	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
+	srv.start();
+
+	for (const std::size_t lineLen: lineLengths)
+	{
+		HTTPClientSession cs("127.0.0.1", svs.address().port());
+		cs.setTimeout(Poco::Timespan(10, 0));
+		cs.setKeepAlive(true);
+
+		const std::string longValue(lineLen - fieldPrefix.size(), 'a');
+		HTTPRequest request(HTTPRequest::HTTP_GET, "/echoHeader", HTTPMessage::HTTP_1_1);
+		request.set("X-Long", longValue);
+		request.set("X-After", "preserved");
+		cs.sendRequest(request);
+
+		HTTPResponse response;
+		std::string rbody;
+		StreamCopier::copyToString(cs.receiveResponse(response), rbody);
+		assert (response.getStatus() == HTTPResponse::HTTP_OK);
+
+		std::istringstream echoedStream(rbody);
+		HTTPRequest echoed;
+		echoed.read(echoedStream);
+		assert (echoed.get("X-Long") == longValue);
+		assert (echoed.get("X-After") == "preserved");
+
+		// The keep-alive connection must stay framed for a subsequent request.
+		HTTPRequest second(HTTPRequest::HTTP_GET, "/echoHeader", HTTPMessage::HTTP_1_1);
+		second.set("X-Second", "ok");
+		cs.sendRequest(second);
+		HTTPResponse secondResponse;
+		std::string secondBody;
+		StreamCopier::copyToString(cs.receiveResponse(secondResponse), secondBody);
+		assert (secondResponse.getStatus() == HTTPResponse::HTTP_OK);
+		std::istringstream secondStream(secondBody);
+		HTTPRequest echoedSecond;
+		echoedSecond.read(secondStream);
+		assert (echoedSecond.get("X-Second") == "ok");
+	}
+	srv.stop();
+}
+
+
+void HTTPServerTest::testRequestLineBufferBoundary()
+{
+	const std::size_t chunkSize = Poco::Net::HTTPBufferAllocator::BUFFER_SIZE - 4;
+	ServerSocket svs(Poco::Net::SocketAddress("127.0.0.1", 0), true, true);
+	HTTPServerParams::Ptr pParams = new HTTPServerParams;
+	pParams->setKeepAlive(true);
+	HTTPServer srv(new RequestHandlerFactory, svs, pParams);
+	srv.start();
+
+	HTTPClientSession cs("127.0.0.1", svs.address().port());
+	cs.setTimeout(Poco::Timespan(10, 0));
+	cs.setKeepAlive(true);
+
+	// Request line of exact length chunkSize without CR LF:
+	// "GET " (4) + "/echoHeader?" (12) + query + " HTTP/1.1" (9).
+	const std::string uriPrefix("/echoHeader?");
+	const std::size_t queryLen = chunkSize - 4 - uriPrefix.size() - 9;
+	const std::string uri = uriPrefix + std::string(queryLen, 'q');
+	HTTPRequest request(HTTPRequest::HTTP_GET, uri, HTTPMessage::HTTP_1_1);
+	request.set("X-After", "after-request-line");
+	cs.sendRequest(request);
+
+	HTTPResponse response;
+	std::string rbody;
+	StreamCopier::copyToString(cs.receiveResponse(response), rbody);
+	assert (response.getStatus() == HTTPResponse::HTTP_OK);
+	std::istringstream echoedStream(rbody);
+	HTTPRequest echoed;
+	echoed.read(echoedStream);
+	assert (echoed.getURI() == uri);
+	assert (echoed.get("X-After") == "after-request-line");
+	srv.stop();
+}
+
+
+void HTTPServerTest::testChunkedTrailerLines()
+{
+	const std::string request(
+		"POST /echoBody HTTP/1.1\r\n"
+		"Host: test\r\n"
+		"Transfer-Encoding: chunked\r\n"
+		"\r\n"
+		"5\r\n"
+		"hello\r\n"
+		"0\r\n"
+		"X-Pad-A: 1\r\n"
+		"X-Pad-B: 2\r\n"
+		"\r\n"
+		"GET /echoHeader HTTP/1.1\r\n"
+		"Host: test\r\n"
+		"Connection: close\r\n"
+		"\r\n");
+	HTTPServerParams* pParams = new HTTPServerParams;
+	pParams->setKeepAlive(true);
+	const std::optional<std::string> response = exchangeUntilClosed(pParams, request, false);
+	assert (response.has_value());
+	assert (response->find("hello") != std::string::npos);
+	assert (response->find("GET /echoHeader HTTP/1.1") != std::string::npos);
+}
+
+
+void HTTPServerTest::testMalformedChunkedFraming()
+{
+	const std::string smuggled("GET /echoHeader HTTP/1.1\r\nHost: smuggled\r\n\r\n");
+	const std::string payloads[] = {
+		"zz\r\n" + smuggled,
+		"5\r\nhelloX\r\n" + smuggled,
+		"5\nhello\n0\n\n" + smuggled,
+		"0\r\nX-Pad: 1\n\n" + smuggled,
+		"111111111\r\n" + smuggled
+	};
+	for (const std::string& payload: payloads)
+	{
+		HTTPServerParams* pParams = new HTTPServerParams;
+		pParams->setKeepAlive(true);
+		const std::optional<std::string> response = exchangeUntilClosed(pParams,
+			"POST /buffer HTTP/1.1\r\nHost: test\r\nTransfer-Encoding: chunked\r\n\r\n" + payload, false);
+		assert (response.has_value());
+		assert (response->find("smuggled") == std::string::npos);
+	}
+}
+
+
 CppUnit::Test* HTTPServerTest::suite()
 {
 	CppUnit::TestSuite* pSuite = new CppUnit::TestSuite("HTTPServerTest");
@@ -918,6 +1061,10 @@ CppUnit::Test* HTTPServerTest::suite()
 	CppUnit_addTest(pSuite, HTTPServerTest, testNonBlockingHandlerClosesConnection);
 	CppUnit_addTest(pSuite, HTTPServerTest, testHandlerNonBlockingReadThenBlocking);
 	CppUnit_addTest(pSuite, HTTPServerTest, testHighByteInHeaderAndChunk);
+	CppUnit_addTest(pSuite, HTTPServerTest, testHeaderLineBufferBoundary);
+	CppUnit_addTest(pSuite, HTTPServerTest, testRequestLineBufferBoundary);
+	CppUnit_addTest(pSuite, HTTPServerTest, testChunkedTrailerLines);
+	CppUnit_addTest(pSuite, HTTPServerTest, testMalformedChunkedFraming);
 
 	return pSuite;
 }
