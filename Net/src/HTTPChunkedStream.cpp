@@ -14,13 +14,13 @@
 
 #include "Poco/Net/HTTPChunkedStream.h"
 #include "Poco/Net/HTTPSession.h"
+#include "Poco/Net/NetException.h"
 #include "Poco/NumberFormatter.h"
-#include "Poco/NumberParser.h"
 #include "Poco/Ascii.h"
+#include <algorithm>
 
 
 using Poco::NumberFormatter;
-using Poco::NumberParser;
 
 
 namespace Poco {
@@ -36,7 +36,8 @@ HTTPChunkedStreamBuf::HTTPChunkedStreamBuf(HTTPSession& session, openmode mode):
 	HTTPBasicStreamBuf(HTTPBufferAllocator::BUFFER_SIZE, mode),
 	_session(session),
 	_mode(mode),
-	_chunk(0)
+	_chunk(0),
+	_readState(ReadState::SIZE)
 {
 }
 
@@ -59,33 +60,97 @@ void HTTPChunkedStreamBuf::close()
 int HTTPChunkedStreamBuf::readFromDevice(char* buffer, std::streamsize length)
 {
 	static const int eof = std::char_traits<char>::eof();
+	static const std::size_t MAX_CHUNK_SIZE_DIGITS = 8;
+	static const std::size_t MAX_SIZE_LINE_LENGTH = 4096;
+	static const std::size_t MAX_TRAILER_LENGTH = 65536;
 
-	if (_chunk == 0)
+	// A line ends only with CR LF. A bare CR or LF is rejected, because another
+	// parser of the same message may end the line there. Returns false at end of stream.
+	const auto readLine = [this](std::string& line, std::size_t maxLength, const char* error)
 	{
+		line.clear();
 		int ch = _session.get();
-		while (Poco::Ascii::isSpace(ch)) ch = _session.get();
-		std::string chunkLen;
-		while (Poco::Ascii::isHexDigit(ch) && chunkLen.size() < 8) { chunkLen += (char) ch; ch = _session.get(); }
-		if (ch != eof && !(Poco::Ascii::isSpace(ch) || ch == ';')) return eof;
-		while (ch != eof && ch != '\n') ch = _session.get();
-		unsigned chunk;
-		if (NumberParser::tryParseHex(chunkLen, chunk))
-			_chunk = (std::streamsize) chunk;
-		else
-			return eof;
-	}
-	if (_chunk > 0)
+		while (ch != '\r')
+		{
+			if (ch == eof) return false;
+			if (ch == '\n' || line.size() == maxLength) throw MessageException(error);
+			line += static_cast<char>(ch);
+			ch = _session.get();
+		}
+		ch = _session.get();
+		if (ch == eof) return false;
+		if (ch != '\n') throw MessageException(error);
+		return true;
+	};
+
+	const auto truncated = [this]() -> int
 	{
+		// A malformed or incomplete body must close the connection rather than look complete.
+		if (_session.networkException() == nullptr)
+			_session.setException(MessageException("Incomplete chunked transfer encoding"));
+		_readState = ReadState::FAILED;
+		return 0;
+	};
+
+	if (_readState == ReadState::DONE || _readState == ReadState::FAILED) return 0;
+
+	try
+	{
+		std::string line;
+		if (_readState == ReadState::DATA_CRLF)
+		{
+			if (!readLine(line, 0, "Missing CRLF after chunk data")) return truncated();
+			_readState = ReadState::SIZE;
+		}
+		if (_readState == ReadState::SIZE)
+		{
+			if (!readLine(line, MAX_SIZE_LINE_LENGTH, "Invalid chunk size line")) return truncated();
+			std::size_t digits = 0;
+			while (digits < line.size() && digits < MAX_CHUNK_SIZE_DIGITS && Poco::Ascii::isHexDigit(line[digits])) ++digits;
+			const std::size_t extension = line.find_first_not_of(" \t", digits);
+			const bool validExtension = extension == std::string::npos || (line[extension] == ';' &&
+				std::none_of(line.begin() + extension, line.end(), [](char c) { return c != '\t' && Poco::Ascii::hasProperties(c, Poco::Ascii::ACP_CONTROL); }));
+			if (digits == 0 || !validExtension)
+				throw MessageException("Invalid chunk size line");
+			std::streamsize chunk = 0;
+			for (std::size_t i = 0; i < digits; ++i)
+			{
+				const char c = line[i];
+				chunk = chunk * 16 + (c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
+			}
+			_chunk = chunk;
+			if (_chunk == 0)
+			{
+				// Consume the complete trailer section, up to the empty line ending it.
+				std::size_t trailerLength = 0;
+				if (!readLine(line, MAX_TRAILER_LENGTH, "Invalid chunked transfer trailer")) return truncated();
+				while (!line.empty())
+				{
+					trailerLength += line.size() + 2;
+					if (trailerLength > MAX_TRAILER_LENGTH) throw MessageException("Chunked transfer trailer too long");
+					if (!readLine(line, MAX_TRAILER_LENGTH, "Invalid chunked transfer trailer")) return truncated();
+				}
+				_readState = ReadState::DONE;
+				return 0;
+			}
+			_readState = ReadState::DATA;
+		}
+		if (length <= 0) return 0;
 		if (length > _chunk) length = _chunk;
 		int n = _session.read(buffer, length);
-		if (n > 0) _chunk -= n;
+		// A negative result is no data yet on a non-blocking socket, not an end of file.
+		if (n < 0) return n;
+		if (n == 0) return truncated();
+		_chunk -= n;
+		if (_chunk == 0) _readState = ReadState::DATA_CRLF;
 		return n;
 	}
-	else
+	catch (Poco::Exception& exc)
 	{
-		int ch = _session.get();
-		while (ch != eof && ch != '\n') ch = _session.get();
-		return 0;
+		// The rest of a line read in part must not be parsed as a new line.
+		if (_session.networkException() == nullptr) _session.setException(exc);
+		_readState = ReadState::FAILED;
+		throw;
 	}
 }
 

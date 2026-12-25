@@ -28,7 +28,8 @@ namespace Net {
 HTTPHeaderStreamBuf::HTTPHeaderStreamBuf(HTTPSession& session, openmode mode):
 	HTTPBasicStreamBuf(HTTPBufferAllocator::BUFFER_SIZE, mode),
 	_session(session),
-	_end(false)
+	_end(false),
+	_atLineStart(true)
 {
 }
 
@@ -55,8 +56,10 @@ int HTTPHeaderStreamBuf::readFromDevice(char* buffer, std::streamsize length)
 	if (ch != eof)
 	{
 		*buffer++ = (char) ch; ++n;
-		if (n == 2) _end = true;
+		// A line longer than the buffer comes in parts; its last part can be a CR LF alone.
+		if (_atLineStart && n == 2 && buffer[-2] == '\r' && ch == '\n') _end = true;
 	}
+	if (n > 0) _atLineStart = (ch == '\n');
 	return n;
 }
 
